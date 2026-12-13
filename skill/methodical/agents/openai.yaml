@@ -1,0 +1,5 @@
+interface:
+  display_name: "Methodical"
+  short_description: "A plan on disk, one tested step at a time, a yes before risky changes"
+policy:
+  allow_implicit_invocation: true

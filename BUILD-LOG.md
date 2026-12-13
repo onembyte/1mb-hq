@@ -1,0 +1,46 @@
+# Build log
+
+This log is append-only: add one entry per run, newest last, and add corrections below the entry they correct.
+
+The board was built before this log began. Its state then: the six views (Overview, Sessions, Tasks, Agents,
+Projects, Usage) with live updates; answering a waiting step; the local source with no settings; the README with
+pictures drawn by a test; the licences; `hq -version`; and the release command.
+
+## 2026-12-13, step 1: The repo's own project files
+
+- Ran: wrote `project.yaml`, `AGENTS.md`, `PLAN.md`, `DECISIONS.md`, `BUILD-LOG.md` and `MEMORY.md` from the skill's
+  templates; ignored `CLAUDE.md` and the maintainer's other working notes; `go test ./...`.
+- Evidence: `TestTheRepoIsAMethodicalProject` runs the skill's checker with `--strict` on a copy laid out as
+  `<category>/<name>` and passes; `TestWorkingNotesStayOff` passes; every package passes.
+- Decisions: D-006.
+- Next: step 2, a review before the first release.
+
+## 2026-12-13, step 2: A review before the first release, first part: what ships
+
+- Ran: an independent read of every tracked file, as a stranger would, for anything personal or private; a trial
+  release build, with its archives' metadata and every binary's text scanned for home folders, network addresses,
+  e-mail addresses and the maintainer's private words; `go test ./...`; `bash bin/test_hq.sh`.
+- Evidence: no secrets, e-mail addresses, real network addresses or home folders anywhere, and the pictures were
+  clean. The read found comments citing another repo's plan and decisions, test data that looked copied from a real
+  computer, and one bug: the jump to a session's tab worked only for a server that names this computer "mac". All
+  fixed: `TestNothingPointsIntoPrivatePlans` now fails on such references, the test data is invented, and `-host`
+  (or `HQ_HOST`) names this computer, else its own host name is used. The archives carry no owner names, and the
+  binaries hold none of the words.
+- Decisions: none.
+- Next: the second part of step 2, a code review and a first run from a clean clone.
+
+## 2026-12-13, step 2: A review before the first release, second part: the code and a first run
+
+- Ran: a code review of the board; a read of its one write, the answer appended to `DECISIONS.md`; a clone into an
+  empty folder, `go install ./cmd/hq`, and `hq -version` and `hq -frame` with an empty home, in an empty folder and
+  in a folder with one invented project.
+- Evidence: the write is sound: the project is matched only among those found under the roots, the step is checked
+  again at send time, the entry is appended in one write, and line breaks in an answer cannot forge a heading. The
+  review's one finding was a server setup that names this computer "mac", which `-host` covers. The first run found
+  three things, all fixed with tests: an empty folder showed blank boxes (it now says what a project is and names
+  `-roots`, or that nothing waits on you); `-frame` always said `live` (it now says `local` on this computer's
+  files); the tabs were shortened below 140 columns even where the full names fit (they now shorten only when the row
+  does not fit).
+- Decisions: none.
+- Next: step 3, signed and notarized macOS archives.
+

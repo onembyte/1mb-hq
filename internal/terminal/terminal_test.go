@@ -1,0 +1,177 @@
+package terminal
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"testing"
+)
+
+type call struct {
+	name string
+	args []string
+}
+
+// fake answers each program by name and records every call; nothing real runs.
+type fake struct {
+	calls   []call
+	replies map[string]string
+	fails   map[string]error
+}
+
+func (f *fake) run(_ context.Context, name string, args ...string) ([]byte, error) {
+	f.calls = append(f.calls, call{name, args})
+	if err := f.fails[name]; err != nil {
+		return nil, err
+	}
+	return []byte(f.replies[name]), nil
+}
+
+func (f *fake) ran(name string) []call {
+	var out []call
+	for _, c := range f.calls {
+		if c.name == name {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+func jumper(f *fake) Jumper { return Jumper{Host: "laptop", Run: f.run} }
+
+func TestJumpBringsTheSessionsTabForward(t *testing.T) {
+	f := &fake{replies: map[string]string{"ps": "ttys009\n", "osascript": "found\n"}}
+	text, err := jumper(f).Jump(context.Background(), "laptop", 4936, "abc")
+	if err != nil || text != "Brought its Terminal tab to the front." {
+		t.Fatalf("got %q, %v", text, err)
+	}
+	ps := f.ran("ps")
+	if len(ps) != 1 || strings.Join(ps[0].args, " ") != "-o tty= -p 4936" {
+		t.Fatalf("ps calls %v", ps)
+	}
+	osa := f.ran("osascript")
+	if len(osa) != 1 {
+		t.Fatalf("osascript calls %v", osa)
+	}
+	args := osa[0].args
+	if args[len(args)-1] != "/dev/ttys009" {
+		t.Errorf("the tty is not the script's argument: %v", args)
+	}
+	script := strings.Join(args[:len(args)-1], "\n")
+	if strings.Contains(script, "ttys009") {
+		t.Errorf("the tty was pasted into the script:\n%s", script)
+	}
+	for _, want := range []string{"on run argv", "tty of t is ttyPath", "try", "exit repeat", "selected tab", "activate"} {
+		if !strings.Contains(script, want) {
+			t.Errorf("script lacks %q:\n%s", want, script)
+		}
+	}
+	if strings.Contains(script, "do script") || strings.Contains(script, "keystroke") {
+		t.Errorf("the focus script types into the session:\n%s", script)
+	}
+}
+
+func TestJumpEmptyHostIsThisMac(t *testing.T) {
+	f := &fake{replies: map[string]string{"ps": "ttys001", "osascript": "found"}}
+	if _, err := jumper(f).Jump(context.Background(), "", 7, "abc"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestJumpRefusesWithoutRunningAnything(t *testing.T) {
+	for name, tc := range map[string]struct {
+		host string
+		pid  int
+		want string
+	}{
+		"another host": {"server", 4936, "It runs on server: answer it there."},
+		"no pid":       {"laptop", 0, "It has no process on this Mac to find."},
+	} {
+		f := &fake{}
+		text, err := jumper(f).Jump(context.Background(), tc.host, tc.pid, "abc")
+		if err == nil || err.Error() != tc.want || text != "" || len(f.calls) != 0 {
+			t.Errorf("%s: got %q, %v, calls %v", name, text, err, f.calls)
+		}
+	}
+}
+
+func TestJumpWhenTheProcessIsGone(t *testing.T) {
+	f := &fake{fails: map[string]error{"ps": errors.New("exit status 1")}}
+	_, err := jumper(f).Jump(context.Background(), "laptop", 4936, "abc")
+	if err == nil || err.Error() != "It is no longer running." || len(f.ran("osascript")) != 0 {
+		t.Fatalf("got %v, calls %v", err, f.calls)
+	}
+}
+
+func TestJumpOutsideTerminal(t *testing.T) {
+	f := &fake{replies: map[string]string{"ps": "ttys012", "osascript": "missing"}}
+	_, err := jumper(f).Jump(context.Background(), "laptop", 8724, "abc")
+	if err == nil || err.Error() != "It is not in a Terminal tab (it runs on ttys012): answer it there." {
+		t.Fatalf("got %v", err)
+	}
+}
+
+func TestJumpRefusesAnOddTTY(t *testing.T) {
+	f := &fake{replies: map[string]string{"ps": "ttys009; say hi"}}
+	_, err := jumper(f).Jump(context.Background(), "laptop", 4936, "abc")
+	if err == nil || len(f.ran("osascript")) != 0 {
+		t.Fatalf("got %v, calls %v", err, f.calls)
+	}
+}
+
+func TestJumpWhenTerminalRefuses(t *testing.T) {
+	f := &fake{replies: map[string]string{"ps": "ttys009"}, fails: map[string]error{"osascript": errors.New("execution error: Not authorized to send Apple events to Terminal. (-1743)")}}
+	_, err := jumper(f).Jump(context.Background(), "laptop", 4936, "abc")
+	if err == nil || err.Error() != "Terminal did not answer: macOS may need you to allow Automation for Terminal." {
+		t.Fatalf("got %v", err)
+	}
+}
+
+const agents = `[{"id":"k3x9q2","sessionId":"abc","pid":0,"kind":"background","name":"Build","cwd":"/x","state":"blocked"},
+{"id":"zz1","sessionId":"other","pid":4936,"kind":"interactive","status":"idle"}]`
+
+func TestJumpOpensABackgroundSessionWithAttach(t *testing.T) {
+	f := &fake{replies: map[string]string{"ps": "??\n", "claude": agents, "osascript": ""}}
+	text, err := jumper(f).Jump(context.Background(), "laptop", 51234, "abc")
+	if err != nil || text != "Opened it in a new Terminal window with claude attach." {
+		t.Fatalf("got %q, %v", text, err)
+	}
+	if c := f.ran("claude"); len(c) != 1 || strings.Join(c[0].args, " ") != "agents --json" {
+		t.Fatalf("claude calls %v", c)
+	}
+	osa := f.ran("osascript")
+	if len(osa) != 1 {
+		t.Fatalf("osascript calls %v", osa)
+	}
+	args := osa[0].args
+	script := strings.Join(args[:len(args)-1], "\n")
+	if args[len(args)-1] != "k3x9q2" || strings.Contains(script, "k3x9q2") || !strings.Contains(script, "quoted form of") {
+		t.Fatalf("attach script %v", args)
+	}
+}
+
+func TestJumpFindsABackgroundSessionByPID(t *testing.T) {
+	f := &fake{replies: map[string]string{"ps": "??", "claude": agents}}
+	if _, err := jumper(f).Jump(context.Background(), "laptop", 4936, "not-listed"); err != nil {
+		t.Fatal(err)
+	}
+	osa := f.ran("osascript")
+	if len(osa) != 1 || osa[0].args[len(osa[0].args)-1] != "zz1" {
+		t.Fatalf("osascript calls %v", osa)
+	}
+}
+
+func TestJumpRefusesABackgroundSessionItCannotName(t *testing.T) {
+	for name, list := range map[string]string{
+		"not listed":   `[{"id":"k3x9q2","sessionId":"x","pid":1}]`,
+		"odd id":       `[{"id":"k3; rm -rf ~","sessionId":"abc"}]`,
+		"not json":     `claude: unknown option`,
+		"empty answer": ``,
+	} {
+		f := &fake{replies: map[string]string{"ps": "??", "claude": list}}
+		_, err := jumper(f).Jump(context.Background(), "laptop", 51234, "abc")
+		if err == nil || err.Error() != "It runs in the background and Claude Code does not list it: open it with claude attach." || len(f.ran("osascript")) != 0 {
+			t.Errorf("%s: got %v, calls %v", name, err, f.calls)
+		}
+	}
+}

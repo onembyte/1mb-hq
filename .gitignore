@@ -1,0 +1,7 @@
+/hq
+.gocache/
+__pycache__/
+/dist/
+
+# Each person's own agent notes stay on their disk.
+CLAUDE.md

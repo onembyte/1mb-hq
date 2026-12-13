@@ -1,0 +1,352 @@
+{
+ "built_at": "2026-12-04T13:00:00",
+ "now_utc": "2026-12-04T13:00:00",
+ "your_call": [
+  {
+   "project": "web/shop",
+   "file": "PLAN.md",
+   "since": "2026-12-04",
+   "task": {
+    "line": 12,
+    "id": "S.4",
+    "text": "Pick the **payment** provider (OK)",
+    "status": "todo",
+    "note": "two quotes in docs/",
+    "section": "Launch"
+   }
+  },
+  {
+   "project": "web/shop",
+   "file": "PLAN.md",
+   "since": "2026-12-02",
+   "task": {
+    "line": 15,
+    "id": "",
+    "text": "Approve the `launch`   copy",
+    "status": "todo",
+    "note": "",
+    "section": "Launch"
+   }
+  },
+  {
+   "project": "ops/board",
+   "file": "BUILD-LOG.md",
+   "since": "2026-11-16",
+   "task": {
+    "line": 40,
+    "id": "2.3b",
+    "text": "Backups to the spare disk (OK)",
+    "status": "doing",
+    "note": "",
+    "section": ""
+   }
+  }
+ ],
+ "answers": {
+  "ops/board|BUILD-LOG.md|2.3b": {
+   "answer": {"item":"ops/board|BUILD-LOG.md|2.3b","decision":"approve","text":"","at":"2026-12-03T10:00:00","by":"laptop"},
+   "steps": [{"item":"ops/board|BUILD-LOG.md|2.3b","decision":"claim","text":"","at":"2026-12-03T10:01:00","by":"agent"}]
+  }
+ },
+ "agents": {
+  "live_agents": [
+   {
+    "session": {
+     "session": "s1",
+     "pid": 11,
+     "name": "shop-builder",
+     "project": "web/shop",
+     "status": "busy",
+     "since": "2026-12-04T12:58:00",
+     "started": "",
+     "kind": "interactive",
+     "host": "",
+     "cwd": "",
+     "waiting_for": ""
+    },
+    "state": {
+     "state": "working",
+     "label": "working · Bash",
+     "tone": "doing",
+     "since": "2026-12-04T12:57:00",
+     "detail": ""
+    },
+    "facts": {
+     "recap": "The session is adding the checkout page and runs its tests before the commit."
+    },
+    "engine": "claude",
+    "model": "",
+    "origin": "",
+    "provider": "",
+    "plan": "",
+    "subagents": [],
+    "background": [],
+    "alerts": []
+   },
+   {
+    "session": {
+     "session": "s2",
+     "pid": 12,
+     "name": "notes-loop",
+     "project": "ops/board",
+     "status": "idle",
+     "since": "2026-12-04T11:00:00",
+     "started": "",
+     "kind": "interactive",
+     "host": "",
+     "cwd": "",
+     "waiting_for": "input needed"
+    },
+    "state": {
+     "state": "waiting",
+     "label": "waiting on you · input needed",
+     "tone": "wait",
+     "since": "2026-12-04T11:00:00",
+     "detail": ""
+    },
+    "facts": null,
+    "engine": "claude",
+    "model": "",
+    "origin": "",
+    "provider": "",
+    "plan": "",
+    "subagents": [],
+    "background": [],
+    "alerts": []
+   }
+  ],
+  "runs": [
+   {"engine":"claude","session":"12345678-a111","title":"Checkout build","project":"web/shop","last":"2026-12-04T12:55:00","turns":42,"tokens_in":2000000000,"tokens_out":4000000,"tools":[["Bash",80],["Read",30],["Edit",20],["Write",40],["Search",12]],"finished":false},
+   {"engine":"codex","session":"abcdef01-b222","title":"","project":"ops/board","last":"2026-12-04T11:00:00","turns":1,"tokens_in":413900,"tokens_out":999,"tools":[["Bash",7]],"finished":true},
+   {"engine":"codex","session":"fedcba98-c333","title":"","project":"~/src","last":"2026-12-02T13:00:00","turns":1,"tokens_in":999,"tokens_out":0,"tools":[],"finished":true},
+   {"engine":"claude","session":"98765432-d444","title":"Release check","project":"infra/relay","last":"2026-12-04T12:59:00","turns":8,"tokens_in":1200,"tokens_out":500,"tools":[["Read",5],["Bash",4],["Edit",3]],"finished":true}
+  ]
+ },
+ "projects_view": {
+  "counts": {"active": 5, "archived": 1, "uncommitted": 2, "unpushed": 2, "no_manifest": 1},
+  "rows": [
+   {"project":"web/shop","category":"web","name":"shop","archived":"","last_commit":"2026-12-04","dirty":0,"unpushed":1,"flags":["unpushed"]},
+   {"project":"archive/old","category":"archive","name":"old","archived":"archive category","last_commit":"2026-12-04","dirty":0,"unpushed":0,"flags":[]},
+   {"project":"lab/sketchbook","category":"lab","name":"sketchbook","archived":"","last_commit":"2026-10-23","dirty":0,"unpushed":0,"flags":["nomanifest"]},
+   {"project":"ai/complete","category":"ai","name":"complete","archived":"","last_commit":"2026-12-04","dirty":2,"unpushed":1,"flags":["uncommitted","unpushed"]},
+   {"project":"ops/board","category":"ops","name":"board","archived":"","last_commit":"2026-12-03","dirty":2,"unpushed":0,"flags":["uncommitted"]},
+   {"project":"research/empty","category":"research","name":"empty","archived":"","last_commit":"2026-10-22","dirty":0,"unpushed":0,"flags":[]}
+  ]
+ },
+ "tasks": {
+  "projects": [
+   {
+    "project": "web/shop", "owner": "Sam", "active": true, "files": ["PLAN.md"], "primary": "PLAN.md", "per_file": [["PLAN.md", 3, 0, 2]],
+    "done": 3, "doing": 0, "todo": 2, "dropped": 0, "unparsed": 0, "next": {"text":"Pick the **payment** provider (OK)"},
+    "open": [
+     {"line": 12, "id": "S.4", "text": "Pick the **payment** provider (OK)", "status": "todo", "note": "two quotes in docs/", "section": "Launch"},
+     {"line": 15, "id": "", "text": "Approve the `launch`   copy", "status": "todo", "note": "", "section": "Launch"}
+    ]
+   },
+   {
+    "project": "ops/board", "owner": "Sam", "active": true, "files": ["BUILD-LOG.md"], "primary": "BUILD-LOG.md", "per_file": [["BUILD-LOG.md", 5, 1, 3]],
+    "done": 5, "doing": 1, "todo": 3, "dropped": 1, "unparsed": 0, "next": {"text":"Backups to the spare disk (OK)"},
+    "open": [
+     {"line": 40, "id": "2.3b", "text": "Backups to the spare disk (OK)", "status": "todo", "note": "Ask **Sam** before syncing", "section": "Phase 2 — Storage"},
+     {"line": 41, "id": "", "text": "Check the agent", "status": "doing", "note": "", "section": "Phase 2 — Storage"},
+     {"line": 43, "id": "4", "text": "Build the Tasks tab", "status": "todo", "note": "", "section": "Phase 3 — Screens"},
+     {"line": 45, "id": "", "text": "Check the release (OK)", "status": "todo", "note": "", "section": ""}
+    ]
+   },
+   {
+    "project": "infra/relay", "owner": "Sam", "active": true, "files": ["PLAN.md"], "primary": "PLAN.md", "per_file": [["PLAN.md", 1, 0, 2]],
+    "done": 1, "doing": 0, "todo": 2, "dropped": 0, "unparsed": 0, "next": null,
+    "open": [
+     {"line": 7, "id": "R.1", "text": "Test relay", "status": "todo", "note": "", "section": "Network"},
+     {"line": 8, "id": "", "text": "Write notes", "status": "todo", "note": "", "section": "Network"}
+    ]
+   },
+   {
+    "project": "ai/complete", "active": true, "done": 2, "doing": 0, "todo": 0, "next": null, "open": []
+   },
+   {
+    "project": "research/empty", "active": true, "done": 0, "doing": 0, "todo": 0, "next": null, "open": []
+   },
+   {
+    "project": "inactive/x", "active": false, "done": 0, "doing": 0, "todo": 1,
+    "open": [{"line": 1, "id": "", "text": "Hidden inactive", "status": "todo", "note": "", "section": ""}]
+   },
+   {
+    "project": "archive/x", "active": true, "done": 0, "doing": 0, "todo": 1,
+    "open": [{"line": 1, "id": "", "text": "Hidden archive", "status": "todo", "note": "", "section": ""}]
+   }
+  ],
+  "open": 42,
+  "doing": 5,
+  "with_open": 7
+ },
+ "budget": {
+  "days": 7,
+  "daily": [
+   {"day":"2026-12-03","engine":"claude","tokens_in":1200,"tokens_out":500},
+   {"day":"2026-12-02","engine":"codex","tokens_in":413900,"tokens_out":999},
+   {"day":"2026-12-02","engine":"claude","tokens_in":2000000000,"tokens_out":4000000},
+   {"day":"2026-12-04","engine":"claude","tokens_in":1200,"tokens_out":1200}
+  ],
+  "by_model": [],
+  "by_agent": [],
+  "claude_hits": [
+   [
+    "2026-12-03",
+    "five_hour",
+    2
+   ],
+   [
+    "2026-12-04",
+    "seven_day",
+    1
+   ]
+  ],
+  "claude_last": null,
+  "claude_rate": [
+   "2026-12-04T12:58:00",
+   null,
+   44,
+   300,
+   1796425800,
+   60,
+   10080,
+   1796803200
+  ],
+  "codex_rate": [
+   "2026-12-04T12:00:00",
+   "plus",
+   10.0,
+   300,
+   1796398156,
+   63.0,
+   10080,
+   1796888286
+  ],
+  "by_project": [
+   {"project":"lab/weather","claude_in":1000000,"claude_out":100000,"codex_in":200000,"codex_out":50000,"sessions":4,"turns":20},
+   {"project":"ops/board","claude_in":1200,"claude_out":500,"codex_in":413900,"codex_out":999,"sessions":2,"turns":9}
+  ]
+ },
+ "decisions": [
+  {
+   "id": "D-001",
+   "title": "One",
+   "date": "2026-10-01",
+   "who": "",
+   "supersedes": [],
+   "text": ""
+  },
+  {
+   "id": "D-002",
+   "title": "Two",
+   "date": "2026-10-02",
+   "who": "",
+   "supersedes": [],
+   "text": ""
+  }
+ ],
+ "phases": [
+  {
+   "key": "2",
+   "title": "Phase 2 — Storage",
+   "steps": [
+    {
+     "id": "2.1",
+     "title": "a",
+     "done_when": "",
+     "status": "done",
+     "note": ""
+    },
+    {
+     "id": "2.3b",
+     "title": "Backups (OK)",
+     "done_when": "",
+     "status": "doing",
+     "note": ""
+    }
+   ],
+   "gate": {}
+  },
+  {
+   "key": "B",
+   "title": "Phase B — Board",
+   "steps": [
+    {
+     "id": "B.1",
+     "title": "a",
+     "done_when": "",
+     "status": "done",
+     "note": ""
+    },
+    {
+     "id": "B.2",
+     "title": "b",
+     "done_when": "",
+     "status": "done",
+     "note": ""
+    },
+    {
+     "id": "B.3",
+     "title": "Routing",
+     "done_when": "",
+     "status": "todo",
+     "note": ""
+    }
+   ],
+   "gate": {}
+  },
+  {
+   "key": "1",
+   "title": "Phase 1 — Foundation",
+   "steps": [
+    {
+     "id": "1.1",
+     "title": "a",
+     "done_when": "",
+     "status": "done",
+     "note": ""
+    }
+   ],
+   "gate": {}
+  }
+ ],
+ "next": [
+  {
+   "phase": "2",
+   "step": {
+    "id": "2.3b",
+    "title": "Backups (OK)",
+    "done_when": "",
+    "status": "doing",
+    "note": ""
+   },
+   "waits_on": "sam"
+  },
+  {
+   "phase": "B",
+   "step": {
+    "id": "B.3",
+    "title": "Routing",
+    "done_when": "",
+    "status": "todo",
+    "note": ""
+   },
+   "waits_on": "team"
+  }
+ ],
+ "fleet": {
+  "hosts": [
+   {
+    "name": "laptop",
+    "reachable": true,
+    "note": "this machine"
+   },
+   {
+    "name": "server",
+    "reachable": false,
+    "note": "ssh: connect to host 192.0.2.1 port 22: Operation timed out"
+   }
+  ]
+ }
+}

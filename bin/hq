@@ -1,0 +1,29 @@
+#!/bin/bash
+# hq: the 1mb-hq board in the terminal, from any folder of a source checkout.
+#   hq                  opens the terminal board
+#   hq -flag ...        opens it with those flags, e.g. hq -every 5s, hq -url http://localhost:8080
+#   hq <command> ...    with HQ_CLI set, runs that tool instead, e.g. HQ_CLI=/path/to/tool hq report
+# The board app is rebuilt first when its Go code is newer than the built app.
+set -euo pipefail
+
+self="$0"
+while [ -L "$self" ]; do
+  link="$(readlink "$self")"
+  case "$link" in /*) self="$link" ;; *) self="$(dirname "$self")/$link" ;; esac
+done
+repo="$(cd "$(dirname "$self")/.." && pwd)"
+app="$repo/hq"
+cli="${HQ_CLI:-}"
+
+if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then
+  if [ -z "$cli" ]; then
+    echo "hq: unknown command '$1'; run hq -h for the flags" >&2
+    exit 2
+  fi
+  exec "$cli" "$@"
+fi
+
+if [ ! -x "$app" ] || [ -n "$(find "$repo/cmd" "$repo/internal" "$repo/go.mod" "$repo/go.sum" -type f -newer "$app" 2>/dev/null | head -1)" ]; then
+  (cd "$repo" && GOTOOLCHAIN=local go build -o "$app" ./cmd/hq) >&2
+fi
+exec "$app" "$@"

@@ -1,0 +1,5 @@
+name: 1mb-hq
+category: system
+status: active
+summary: A terminal board for the coding agents and projects on your computer, with the methodical skill it reads
+test: go test ./...
