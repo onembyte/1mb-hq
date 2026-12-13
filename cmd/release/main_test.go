@@ -47,3 +47,34 @@ func TestGoLicence(t *testing.T) {
 		t.Error("no licence found, no error")
 	}
 }
+
+// notarytool's JSON answer: only "Accepted" passes, and the submission id comes back for its log.
+func TestNotaryAnswer(t *testing.T) {
+	for _, c := range []struct {
+		json, id string
+		ok       bool
+	}{
+		{`{"id":"a1b2","status":"Accepted","message":"Processing complete"}`, "a1b2", true},
+		{`{"id":"c3d4","status":"Invalid","message":"Processing complete"}`, "c3d4", false},
+		{`{"id":"e5f6","status":"In Progress"}`, "e5f6", false},
+		{`not json`, "", false},
+	} {
+		id, err := notaryAnswer([]byte(c.json))
+		if id != c.id || (err == nil) != c.ok {
+			t.Errorf("%s: id %q, err %v", c.json, id, err)
+		}
+	}
+}
+
+// The commands that sign one binary: hardened runtime, a secure timestamp and a fixed identifier, then a strict check.
+func TestSignCommands(t *testing.T) {
+	got := signCommands("Developer ID Application", "/w/hq")
+	want := [][]string{
+		{"codesign", "--force", "--options", "runtime", "--timestamp", "--identifier", "io.github.onembyte.1mb-hq",
+			"--sign", "Developer ID Application", "/w/hq"},
+		{"codesign", "--verify", "--strict", "--verbose=2", "/w/hq"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %q", got)
+	}
+}

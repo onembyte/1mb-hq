@@ -2,6 +2,7 @@ package release
 
 import (
 	"archive/tar"
+	"archive/zip"
 	"bytes"
 	"compress/gzip"
 	"crypto/sha256"
@@ -202,6 +203,96 @@ func TestRunRefuses(t *testing.T) {
 			t.Errorf("%s: no error", name)
 		}
 		if entries, _ := os.ReadDir(p.Out); name != "a used folder" && len(entries) > 0 {
+			t.Errorf("%s: left %d files", name, len(entries))
+		}
+	}
+}
+
+// signed gives a plan whose Sign marks each binary it signs and whose Notarize keeps what it was sent.
+func signed(t *testing.T) (Plan, *[]string, *map[string]string) {
+	t.Helper()
+	p, _ := plan(t)
+	var order []string
+	sent := map[string]string{}
+	p.Sign = func(binary string) error {
+		data, err := os.ReadFile(binary)
+		if err != nil {
+			return err
+		}
+		order = append(order, "sign "+filepath.Base(binary))
+		return os.WriteFile(binary, append(data, " signed"...), 0o755)
+	}
+	p.Notarize = func(zipPath string) error {
+		order = append(order, "notarize")
+		zr, err := zip.OpenReader(zipPath)
+		if err != nil {
+			return err
+		}
+		defer zr.Close()
+		for _, f := range zr.File {
+			rc, err := f.Open()
+			if err != nil {
+				return err
+			}
+			body, _ := io.ReadAll(rc)
+			rc.Close()
+			sent[f.Name+" "+f.Mode().String()] = string(body)
+		}
+		return nil
+	}
+	return p, &order, &sent
+}
+
+// With Sign and Notarize, the macOS binaries are signed, sent to the notary service together after every target
+// built, and the archives carry the signed binaries; Linux is left as built.
+func TestRunSignsAndNotarizesTheMacBinaries(t *testing.T) {
+	p, order, sent := signed(t)
+	names, err := p.Run()
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantOrder := []string{"sign 1mb-hq_0.1.0_darwin_arm64", "sign 1mb-hq_0.1.0_darwin_amd64", "notarize"}
+	if !reflect.DeepEqual(*order, wantOrder) {
+		t.Errorf("order %v", *order)
+	}
+	wantSent := map[string]string{
+		"1mb-hq_0.1.0_darwin_arm64/hq -rwxr-xr-x": "binary for darwin/arm64 signed",
+		"1mb-hq_0.1.0_darwin_amd64/hq -rwxr-xr-x": "binary for darwin/amd64 signed",
+	}
+	if !reflect.DeepEqual(*sent, wantSent) {
+		t.Errorf("sent %v", *sent)
+	}
+	for _, c := range []struct{ archive, hq string }{
+		{"1mb-hq_0.1.0_darwin_arm64", "binary for darwin/arm64 signed"},
+		{"1mb-hq_0.1.0_linux_amd64", "binary for linux/amd64"},
+	} {
+		data, err := os.ReadFile(filepath.Join(p.Out, c.archive+".tar.gz"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, texts := entries(t, data); texts[c.archive+"/hq"] != c.hq {
+			t.Errorf("%s holds %q", c.archive, texts[c.archive+"/hq"])
+		}
+	}
+	if len(names) != 5 {
+		t.Errorf("names %v", names)
+	}
+}
+
+// Nothing is written when a signature fails, when Apple does not accept the binaries, or when signing has no notary.
+func TestRunRefusesAnUnacceptedRelease(t *testing.T) {
+	for name, change := range map[string]func(*Plan){
+		"a failed signature":       func(p *Plan) { p.Sign = func(string) error { return errors.New("no identity") } },
+		"a refused notarization":   func(p *Plan) { p.Notarize = func(string) error { return errors.New("Invalid") } },
+		"signing with no notary":   func(p *Plan) { p.Notarize = nil },
+		"a notary with no signing": func(p *Plan) { p.Sign = nil },
+	} {
+		p, _, _ := signed(t)
+		change(&p)
+		if _, err := p.Run(); err == nil {
+			t.Errorf("%s: no error", name)
+		}
+		if entries, _ := os.ReadDir(p.Out); len(entries) > 0 {
 			t.Errorf("%s: left %d files", name, len(entries))
 		}
 	}

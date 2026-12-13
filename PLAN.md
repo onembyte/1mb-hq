@@ -31,7 +31,7 @@ Mark gates **(ask)**; use `todo`, `doing`, `done YYYY-MM-DD`, `blocked: reason` 
 |---|---|---|---|
 | 1 | The repo's own project files | the skill's checker passes on the repo with `--strict` (D-006) | done 2026-12-13 |
 | 2 | A review before the first release | a code review and a first run from a clean clone, each finding fixed with a test | done 2026-12-13 |
-| 3 | Signed and notarized macOS archives | `go run ./cmd/release -sign` writes archives only when Apple's notary service accepts the binaries, and a downloaded archive runs with no warning (D-007) | todo |
+| 3 | Signed and notarized macOS archives | `go run ./cmd/release -sign` writes archives only when Apple's notary service accepts the binaries, and a downloaded archive runs with no warning (D-007) | doing |
 | 4 | Release v0.1.0 **(ask)** | the tag, and a GitHub release with the archives and `SHA256SUMS` | todo |
 
 ## Risks

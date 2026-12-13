@@ -5,12 +5,14 @@ package release
 
 import (
 	"archive/tar"
+	"archive/zip"
 	"bytes"
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -141,13 +143,22 @@ type Plan struct {
 	GoLicence []byte
 	Docs      []File
 	Private   []string
+	// Sign signs one macOS binary in place. Notarize sends a zip of the signed macOS binaries to Apple's notary
+	// service and returns nil only when Apple accepts them. Give both, or neither for an unsigned release.
+	Sign     func(binary string) error
+	Notarize func(zipPath string) error
 }
 
-// Run builds every target and writes the archives and SHA256SUMS to Out, which must be new or empty. It writes
-// nothing unless every target built and passed its checks; it returns the names written.
+// Run builds every target and writes the archives and SHA256SUMS to Out, which must be new or empty. With Sign and
+// Notarize, the macOS binaries are signed and sent to Apple together once every target has built. It writes nothing
+// unless every target built and passed its checks and, when signing, Apple accepted the binaries; it returns the
+// names written.
 func (p Plan) Run() ([]string, error) {
 	if err := CheckVersion(p.Version); err != nil {
 		return nil, err
+	}
+	if (p.Sign == nil) != (p.Notarize == nil) {
+		return nil, fmt.Errorf("signing and notarizing go together: give both or neither")
 	}
 	if p.Dirty {
 		return nil, fmt.Errorf("the work tree has uncommitted changes: commit them first, so the release matches its commit")
@@ -160,7 +171,11 @@ func (p Plan) Run() ([]string, error) {
 		return nil, err
 	}
 	defer os.RemoveAll(work)
-	archives := map[string][]byte{}
+	type output struct {
+		target         Target
+		folder, binary string
+	}
+	var built []output
 	for _, target := range Targets {
 		folder := fmt.Sprintf("1mb-hq_%s_%s_%s", strings.TrimPrefix(p.Version, "v"), target.OS, target.Arch)
 		binary := filepath.Join(work, folder)
@@ -175,6 +190,38 @@ func (p Plan) Run() ([]string, error) {
 			if private != "" && bytes.Contains(data, []byte(private)) {
 				return nil, fmt.Errorf("the %s/%s binary holds a private path: build with -trimpath", target.OS, target.Arch)
 			}
+		}
+		built = append(built, output{target, folder, binary})
+	}
+	if p.Sign != nil {
+		var mac []File
+		for _, b := range built {
+			if b.target.OS != "darwin" {
+				continue
+			}
+			if err := p.Sign(b.binary); err != nil {
+				return nil, fmt.Errorf("signing %s/%s: %w", b.target.OS, b.target.Arch, err)
+			}
+			data, err := os.ReadFile(b.binary)
+			if err != nil {
+				return nil, err
+			}
+			mac = append(mac, File{b.folder + "/hq", 0o755, data})
+		}
+		zipPath := filepath.Join(work, "notarize.zip")
+		if err := writeZip(zipPath, mac, p.Time); err != nil {
+			return nil, err
+		}
+		if err := p.Notarize(zipPath); err != nil {
+			return nil, fmt.Errorf("Apple's notary service did not accept the macOS binaries: %w", err)
+		}
+	}
+	archives := map[string][]byte{}
+	for _, b := range built {
+		target, folder := b.target, b.folder
+		data, err := os.ReadFile(b.binary)
+		if err != nil {
+			return nil, err
 		}
 		modules, err := p.Modules(target)
 		if err != nil {
@@ -207,4 +254,25 @@ func (p Plan) Run() ([]string, error) {
 	}
 	sort.Strings(names)
 	return append(names, "SHA256SUMS"), nil
+}
+
+// writeZip writes files to a zip at name, for the notary service: each with its mode and the release's time.
+func writeZip(name string, files []File, modTime time.Time) error {
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	for _, f := range files {
+		h := &zip.FileHeader{Name: f.Name, Method: zip.Deflate, Modified: modTime}
+		h.SetMode(fs.FileMode(f.Mode))
+		w, err := zw.CreateHeader(h)
+		if err != nil {
+			return err
+		}
+		if _, err := w.Write(f.Data); err != nil {
+			return err
+		}
+	}
+	if err := zw.Close(); err != nil {
+		return err
+	}
+	return os.WriteFile(name, buf.Bytes(), 0o644)
 }

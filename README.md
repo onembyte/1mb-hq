@@ -22,8 +22,7 @@ You need Go 1.26 or later. The board runs on macOS and Linux.
 
 This puts `hq` in Go's bin folder (`$(go env GOPATH)/bin`); add that folder to your `PATH` if it is not there.
 Or download the archive for your system from the Releases page, check it against `SHA256SUMS`, and put `hq` on
-your `PATH`. On macOS a binary downloaded with a browser is quarantined, because it is not notarized; clear that with
-`xattr -d com.apple.quarantine hq`, or install with `go install`.
+your `PATH`. The macOS binaries are signed and notarized by Apple, so they open without a warning.
 
 The board also calls `git`, for each project's uncommitted and unpushed work, and `lsof`, to see which Codex threads
 are open. Without them it still runs and leaves those facts out.
@@ -176,6 +175,11 @@ from any folder. The pictures in this README are drawn by a test; after changing
 `go run ./cmd/release -version v0.1.0` builds the release archives for macOS and Linux into `dist/v0.1.0`, with
 `SHA256SUMS`, from a committed tree. Each archive holds `hq`, the README, the licence and the notices of everything
 built in. The same commit gives the same archives.
+
+With `-sign`, on a Mac, the macOS binaries are signed with a Developer ID Application identity from your keychain
+and sent to Apple's notary service with a stored `notarytool` profile, `1mb-hq-notary` unless `-notary-profile`
+names another. Nothing is written unless Apple accepts them. A signature carries the time it was made, so signed
+archives differ from one run to the next.
 
 ## Licence
 

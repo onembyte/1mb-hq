@@ -1,9 +1,15 @@
 // Command release builds the board's release archives into a folder on this computer:
 //
 //	go run ./cmd/release -version v0.1.0
+//	go run ./cmd/release -version v0.1.0 -sign
 //
 // It builds macOS and Linux for arm64 and amd64 from the committed tree, with the version stamped and the build
 // paths stripped, and writes one archive per system and SHA256SUMS to dist/<version>. It publishes nothing.
+//
+// With -sign, on a Mac, the macOS binaries are signed with a Developer ID Application identity from the keychain
+// (hardened runtime, secure timestamp) and sent to Apple's notary service with a stored notarytool profile; nothing
+// is written unless Apple accepts them. Create the profile once with
+// `xcrun notarytool store-credentials 1mb-hq-notary --apple-id ... --team-id ...`.
 package main
 
 import (
@@ -16,6 +22,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -72,6 +79,61 @@ func goCommand(target release.Target, args ...string) *exec.Cmd {
 	return cmd
 }
 
+// signCommands are the commands that sign one binary and check the signature.
+func signCommands(identity, binary string) [][]string {
+	return [][]string{
+		{"codesign", "--force", "--options", "runtime", "--timestamp", "--identifier", "io.github.onembyte.1mb-hq",
+			"--sign", identity, binary},
+		{"codesign", "--verify", "--strict", "--verbose=2", binary},
+	}
+}
+
+// notaryAnswer reads `notarytool submit --wait --output-format json`: the submission id, and an error unless Apple
+// accepted it.
+func notaryAnswer(out []byte) (string, error) {
+	var answer struct{ ID, Status, Message string }
+	if err := json.Unmarshal(out, &answer); err != nil {
+		return "", fmt.Errorf("notarytool's answer cannot be read: %w", err)
+	}
+	if answer.Status != "Accepted" {
+		return answer.ID, fmt.Errorf("Apple's answer is %q: %s", answer.Status, answer.Message)
+	}
+	return answer.ID, nil
+}
+
+func sign(identity string) func(string) error {
+	return func(binary string) error {
+		for _, args := range signCommands(identity, binary) {
+			cmd := exec.Command(args[0], args[1:]...)
+			cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr
+			if err := cmd.Run(); err != nil {
+				return fmt.Errorf("%s: %w", strings.Join(args[:2], " "), err)
+			}
+		}
+		return nil
+	}
+}
+
+func notarize(profile string) func(string) error {
+	return func(zipPath string) error {
+		fmt.Fprintln(os.Stderr, "release: sending the macOS binaries to Apple's notary service and waiting for its answer")
+		cmd := exec.Command("xcrun", "notarytool", "submit", zipPath, "--keychain-profile", profile, "--wait",
+			"--output-format", "json")
+		cmd.Stderr = os.Stderr
+		out, runErr := cmd.Output()
+		id, err := notaryAnswer(out)
+		if err != nil && id != "" {
+			logCmd := exec.Command("xcrun", "notarytool", "log", id, "--keychain-profile", profile)
+			logCmd.Stdout, logCmd.Stderr = os.Stderr, os.Stderr
+			_ = logCmd.Run()
+		}
+		if err == nil && runErr != nil {
+			err = runErr
+		}
+		return err
+	}
+}
+
 func output(name string, args ...string) (string, error) {
 	out, err := exec.Command(name, args...).Output()
 	return strings.TrimSpace(string(out)), err
@@ -80,16 +142,29 @@ func output(name string, args ...string) (string, error) {
 func main() {
 	version := flag.String("version", "", "the version to stamp, such as v0.1.0")
 	out := flag.String("out", "", "the folder for the archives (default dist/<version>)")
+	signRelease := flag.Bool("sign", false, "sign the macOS binaries and have Apple notarize them (on a Mac)")
+	identity := flag.String("identity", "Developer ID Application", "the keychain identity to sign with, or a unique part of its name")
+	profile := flag.String("notary-profile", "1mb-hq-notary", "the notarytool keychain profile to send with")
 	flag.Parse()
-	if err := run(*version, *out); err != nil {
+	var signing *signer
+	if *signRelease {
+		signing = &signer{identity: *identity, profile: *profile}
+	}
+	if err := run(*version, *out, signing); err != nil {
 		fmt.Fprintln(os.Stderr, "release:", err)
 		os.Exit(1)
 	}
 }
 
-func run(version, out string) error {
+// signer says how to sign and notarize the macOS binaries.
+type signer struct{ identity, profile string }
+
+func run(version, out string, signing *signer) error {
 	if _, err := os.Stat("go.mod"); err != nil {
 		return errors.New("run it from the repo's top folder")
+	}
+	if signing != nil && runtime.GOOS != "darwin" {
+		return errors.New("-sign needs a Mac: codesign and notarytool come with Xcode")
 	}
 	if out == "" {
 		out = filepath.Join("dist", version)
@@ -123,7 +198,7 @@ func run(version, out string) error {
 		docs = append(docs, release.File{Name: name, Mode: 0o644, Data: data})
 	}
 	home, _ := os.UserHomeDir()
-	names, err := release.Plan{
+	plan := release.Plan{
 		Version: version,
 		Out:     out,
 		Time:    time.Unix(seconds, 0).UTC(),
@@ -141,7 +216,11 @@ func run(version, out string) error {
 		GoLicence: goLicenceText,
 		Docs:      docs,
 		Private:   []string{home},
-	}.Run()
+	}
+	if signing != nil {
+		plan.Sign, plan.Notarize = sign(signing.identity), notarize(signing.profile)
+	}
+	names, err := plan.Run()
 	if err != nil {
 		return err
 	}
