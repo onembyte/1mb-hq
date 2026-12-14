@@ -291,6 +291,32 @@ func TestWireHostReachesLocalSessionsAndJump(t *testing.T) {
 	}
 }
 
+// The start opens only a folder that is on this computer; the terminal package does the rest.
+func TestWireStartsInAFolderOnThisComputer(t *testing.T) {
+	var ran []string
+	run := func(_ context.Context, name string, args ...string) ([]byte, error) {
+		if name == "osascript" {
+			ran = append(ran, args[len(args)-2:]...)
+			return nil, nil
+		}
+		return nil, exitError(128)
+	}
+	home := t.TempDir()
+	w := wire(context.Background(), settings{roots: []string{home}, frame: "80x24"}, env(nil), home, run)
+	if w.start == nil {
+		t.Fatal("no start")
+	}
+	if got, err := w.start(context.Background(), home, "Codex"); err != nil || got != "Opened Codex in a new Terminal window." ||
+		strings.Join(ran, " ") != home+" codex" {
+		t.Fatalf("start: %q, %v, ran %v", got, err, ran)
+	}
+	ran = nil
+	if _, err := w.start(context.Background(), filepath.Join(home, "gone"), "Claude Code"); err == nil ||
+		err.Error() != "Its folder is not on this computer." || ran != nil {
+		t.Fatalf("a missing folder: %v, ran %v", err, ran)
+	}
+}
+
 func TestVersionText(t *testing.T) {
 	built := func(main string, settings ...string) *debug.BuildInfo {
 		info := &debug.BuildInfo{Main: debug.Module{Version: main}}

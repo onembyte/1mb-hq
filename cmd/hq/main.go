@@ -57,7 +57,7 @@ func main() {
 		}
 		os.Exit(runFrame(ctx, w.read, note, width, height, os.Stdout, os.Stderr))
 	}
-	model := ui.NewLiveModel(w.read, w.events, s.every, w.send).WithJump(w.jump).WithPreview(w.preview)
+	model := ui.NewLiveModel(w.read, w.events, s.every, w.send).WithJump(w.jump).WithStart(w.start).WithPreview(w.preview)
 	if w.local {
 		model = model.WithLocal()
 	}
@@ -75,6 +75,7 @@ type wiring struct {
 	send    ui.SendAnswer
 	preview ui.PreviewAnswer // only the local source can say which entry an answer adds
 	jump    ui.JumpSession
+	start   ui.StartSession
 	host    string
 	local   bool
 }
@@ -109,6 +110,13 @@ func wire(ctx context.Context, s settings, getenv func(string) string, home stri
 	jumper.Host = w.host
 	w.jump = func(ctx context.Context, a board.LiveAgent) (string, error) {
 		return jumper.Jump(ctx, terminal.Session{Engine: a.Engine, Host: a.Session.Host, PID: a.Session.PID, ID: a.Session.Session})
+	}
+	w.start = func(ctx context.Context, folder, engine string) (string, error) {
+		info, err := os.Stat(folder)
+		if err != nil || !info.IsDir() {
+			return "", errors.New("Its folder is not on this computer.")
+		}
+		return jumper.Start(ctx, folder, engine)
 	}
 	return w
 }

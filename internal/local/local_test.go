@@ -68,7 +68,8 @@ func TestReadFillsTheProjectsView(t *testing.T) {
 		t.Errorf("counts %+v", f.ProjectsView.Counts)
 	}
 	notes := f.ProjectsView.Rows[2]
-	if notes.Dirty != 2 || notes.Unpushed != 1 || notes.LastCommit != "2026-12-03" || !reflect.DeepEqual(notes.Flags, []string{"uncommitted", "unpushed"}) {
+	if notes.Dirty != 2 || notes.Unpushed != 1 || notes.LastCommit != "2026-12-03" || !reflect.DeepEqual(notes.Flags, []string{"uncommitted", "unpushed"}) ||
+		notes.Folder != "/work/tools/notes" {
 		t.Errorf("notes row %+v", notes)
 	}
 	if scratch := f.ProjectsView.Rows[3]; !reflect.DeepEqual(scratch.Flags, []string{"nomanifest"}) {

@@ -212,3 +212,16 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   pid that holds its lock; one without a terminal is named without asking Claude Code.
 - Not verified: `o` pressed in the real board on this computer, since it brings a Terminal tab forward on the
   maintainer's screen; no Codex thread was open to try.
+
+## 2026-12-14, step 18: `o` in Projects starts a session in the project's folder
+
+- Ran: the maintainer meant Projects, not Sessions, so step 17's key came out before any push (D-016); the parts it
+  left are kept. Then the failing tests first (`internal/ui/projects_open_test.go`, `internal/board/folder_test.go`
+  and new cases for the local reader, the terminal and the wiring), the code by Codex (`gpt-6.1-sol`) in a throwaway
+  worktree, reviewed here; here too, a long project name gives way in the choice so the keys stay. The new AppleScript
+  compiled with `osacompile` (nothing run). The pictures, the site and `demo.gif` redrawn; the README, the guides and
+  the privacy page describe `o`, and the README no longer says the board never starts an agent.
+- Evidence: `go test ./...` with the maintainer's private words, `go vet`, `gofmt` and `git diff --check` clean. The
+  Sessions view and its picture are identical to before step 17.
+- Not verified: `o` then `c` or `x` in the real board, which opens a Terminal window and starts an agent on the
+  maintainer's screen; left for the maintainer to try.

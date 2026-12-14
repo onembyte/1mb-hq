@@ -8,7 +8,7 @@ import (
 )
 
 type ProjectData struct {
-	Project, Name, Category             string
+	Project, Name, Category, Folder     string
 	Status, Owner, Repo, Branch, Head   string
 	YourCall, Progress, Deploys, Doctor string
 	Railway, DoctorLines                []string
@@ -80,7 +80,7 @@ func Projects(feed Feed) ProjectsData {
 		if row.Archived != "" {
 			continue
 		}
-		p := ProjectData{Project: row.Project, Name: row.Name, Category: row.Category, LastCommit: row.LastCommit,
+		p := ProjectData{Project: row.Project, Name: row.Name, Category: row.Category, Folder: row.Folder, LastCommit: row.LastCommit,
 			Flags: append([]string(nil), row.Flags...), WaitsOnYou: waiting[row.Project]}
 		if source, ok := outside[row.Project]; ok {
 			p.Status, p.Owner, p.Head = source.Status, source.Owner, source.Head

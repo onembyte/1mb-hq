@@ -1,6 +1,7 @@
 // Package terminal brings a live session's Terminal tab to the front.
-// It never types into a session and never sends one a message: the scripts only select a tab or open
-// `claude attach` in a new window. Every value reaches AppleScript as an argument, never pasted into a script.
+// When the person asks, it also opens a new Terminal window that starts Claude Code or Codex in a project's folder.
+// It never types into a running session or sends one a message. Every value reaches AppleScript as an argument,
+// never pasted into a script.
 package terminal
 
 import (
@@ -8,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -77,6 +79,32 @@ var attachScript = []string{
 	`end run`,
 }
 
+// startScript opens a new Terminal window in the folder in argv 1, running the program in argv 2.
+// The program is safe to join because Start takes it only from a fixed map.
+var startScript = []string{
+	`on run argv`,
+	`tell application "Terminal"`,
+	`do script "cd " & quoted form of (item 1 of argv) & " && " & (item 2 of argv)`,
+	`activate`,
+	`end tell`,
+	`end run`,
+}
+
+// Start opens a new Terminal window running the chosen agent in the project's folder.
+func (j Jumper) Start(ctx context.Context, folder, engine string) (string, error) {
+	if folder == "" || !filepath.IsAbs(folder) {
+		return "", errors.New("Its folder is not on this computer.")
+	}
+	program, ok := map[string]string{"Claude Code": "claude", "Codex": "codex"}[engine]
+	if !ok {
+		return "", errors.New("It starts Claude Code or Codex only.")
+	}
+	if _, err := j.osascript(ctx, startScript, folder, program); err != nil {
+		return "", err
+	}
+	return "Opened " + engine + " in a new Terminal window.", nil
+}
+
 // Jump brings the session forward and returns a sentence saying what happened; an error is a sentence too.
 func (j Jumper) Jump(ctx context.Context, s Session) (string, error) {
 	if s.Host != "" && s.Host != j.Host {
@@ -139,12 +167,12 @@ func (j Jumper) attach(ctx context.Context, pid int, session string) (string, er
 	return "Opened it in a new Terminal window with claude attach.", nil
 }
 
-func (j Jumper) osascript(ctx context.Context, script []string, arg string) ([]byte, error) {
-	args := make([]string, 0, 2*len(script)+1)
+func (j Jumper) osascript(ctx context.Context, script []string, args ...string) ([]byte, error) {
+	commandArgs := make([]string, 0, 2*len(script)+len(args))
 	for _, l := range script {
-		args = append(args, "-e", l)
+		commandArgs = append(commandArgs, "-e", l)
 	}
-	out, err := j.Run(ctx, "osascript", append(args, arg)...)
+	out, err := j.Run(ctx, "osascript", append(commandArgs, args...)...)
 	if err != nil {
 		return nil, errors.New("Terminal did not answer: macOS may need you to allow Automation for Terminal.")
 	}

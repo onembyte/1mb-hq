@@ -49,8 +49,9 @@ are open. Without them it still runs and leaves those facts out.
   Your prompts, the replies and the tools' input and output never reach the screen.
 - **Nothing else to run.** One binary: no tmux, no particular terminal, no background service.
 
-It is not a terminal multiplexer and not an agent: it never starts an agent or types into a session. `o` on a
-session, or `enter` on its question, brings that session's Terminal tab to the front on macOS, and you answer there.
+It is not a terminal multiplexer and not an agent: it never types into a session, and it starts one only when you
+ask, with `o` on a project, in a new Terminal window. `enter` on a session's question brings that session's Terminal
+tab to the front on macOS, and you answer there.
 
 The repo has two parts:
 
@@ -91,8 +92,8 @@ reads again every 10 seconds. `r` reads now and `q` quits.
 with uncommitted or unpushed work, and each active plan with its next step.
 
 **Sessions.** The live agent sessions, grouped by project, with the folder, state, model, host and the steps
-that wait on you. `o` on a session, or `enter` on its question, brings its Terminal tab to the front, so you answer
-it there yourself. The board never types into a session.
+that wait on you. `enter` on a session's question brings its Terminal tab to the front, so you answer it there
+yourself. The board never types into a session.
 
 ![The Sessions view: live sessions by project, and one session's details](docs/screens/sessions.svg)
 
@@ -101,7 +102,7 @@ it there yourself. The board never types into a session.
 **Agents.** The Claude Code and Codex runs of the last seven days, with details for each.
 
 **Projects.** Every project with its progress, next step, last commit and unsaved changes. Filter it with `f`, or
-search it with `/`.
+search it with `/`. `o` starts Claude Code or Codex in the selected project's folder, in a new Terminal window.
 
 ![The Projects view: progress, next step, last commit and unsaved changes for each project](docs/screens/projects.svg)
 
@@ -151,13 +152,14 @@ waits on you.
 **In Sessions:** `enter` moves to the selected session's questions and `up` and `down` select one. `enter` on a plan
 step opens it in Waiting on you. `enter` on a chat question shows its quote and brings the session's Terminal tab to
 the front; a background session opens in a new Terminal window with `claude attach`, and a session on another
-computer or outside Terminal is named instead. macOS may ask once to allow this. `esc` leaves the questions. `o`
-opens the selected session where it runs, from the list or its questions, waiting or not: the same jump, in a terminal
-of its own while the board stays in its own. A Codex thread is found through the process that holds its lock.
+computer or outside Terminal is named instead. macOS may ask once to allow this. `esc` leaves the questions.
 
 **In Projects:** `f` and `F` step through the filters: All, Needs attention, Your call, Uncommitted, Unpushed and No
 manifest. `/` searches the category and name as you type; `enter` keeps the search and `esc` clears it. Filters and
-searches stay when you visit another view and come back.
+searches stay when you visit another view and come back. `o` opens a session on the selected project, from the list
+or its details: `c` starts Claude Code and `x` starts Codex in the project's folder, in a new Terminal window on
+macOS, and `esc` cancels. The board stays in its own terminal. A project read from a board server has no folder on
+this computer, and says so.
 
 ## Claude Code's limits
 

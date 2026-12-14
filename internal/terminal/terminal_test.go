@@ -196,3 +196,55 @@ func TestJumpTellsACodexSessionWithoutATerminal(t *testing.T) {
 		t.Fatalf("got %v, calls %v", err, f.calls)
 	}
 }
+
+// Start opens a new Terminal window in the folder and starts the agent there. The folder reaches the script as an
+// argument, quoted by AppleScript; the program is one of two fixed names, never text from outside.
+func TestStartOpensANewWindowInTheFolder(t *testing.T) {
+	for engine, program := range map[string]string{"Claude Code": "claude", "Codex": "codex"} {
+		f := &fake{}
+		folder := "/home/someone/src/it's notes"
+		text, err := jumper(f).Start(context.Background(), folder, engine)
+		if err != nil || text != "Opened "+engine+" in a new Terminal window." {
+			t.Fatalf("%s: got %q, %v", engine, text, err)
+		}
+		osa := f.ran("osascript")
+		if len(f.calls) != 1 || len(osa) != 1 {
+			t.Fatalf("%s: calls %v", engine, f.calls)
+		}
+		args := osa[0].args
+		if len(args) < 2 || args[len(args)-2] != folder || args[len(args)-1] != program {
+			t.Fatalf("%s: the folder and program are not the arguments: %v", engine, args)
+		}
+		script := strings.Join(args[:len(args)-2], "\n")
+		if strings.Contains(script, "someone") || strings.Contains(script, program+`"`) {
+			t.Errorf("%s: a value was pasted into the script:\n%s", engine, script)
+		}
+		for _, want := range []string{"on run argv", "do script", "quoted form of (item 1 of argv)", "item 2 of argv", "activate"} {
+			if !strings.Contains(script, want) {
+				t.Errorf("%s: script lacks %q:\n%s", engine, want, script)
+			}
+		}
+	}
+}
+
+func TestStartRefusesWithoutRunningAnything(t *testing.T) {
+	for name, tc := range map[string]struct{ folder, engine, want string }{
+		"no folder":       {"", "Claude Code", "Its folder is not on this computer."},
+		"relative folder": {"src/notes", "Codex", "Its folder is not on this computer."},
+		"other engine":    {"/home/someone/src/notes", "rm -rf", "It starts Claude Code or Codex only."},
+	} {
+		f := &fake{}
+		text, err := jumper(f).Start(context.Background(), tc.folder, tc.engine)
+		if err == nil || err.Error() != tc.want || text != "" || len(f.calls) != 0 {
+			t.Errorf("%s: got %q, %v, calls %v", name, text, err, f.calls)
+		}
+	}
+}
+
+func TestStartWhenTerminalRefuses(t *testing.T) {
+	f := &fake{fails: map[string]error{"osascript": errors.New("execution error: Not authorized to send Apple events to Terminal. (-1743)")}}
+	_, err := jumper(f).Start(context.Background(), "/home/someone/src/notes", "Codex")
+	if err == nil || err.Error() != "Terminal did not answer: macOS may need you to allow Automation for Terminal." {
+		t.Fatalf("got %v", err)
+	}
+}

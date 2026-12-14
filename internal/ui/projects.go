@@ -1,11 +1,14 @@
 package ui
 
 import (
+	"context"
 	"fmt"
 	"math"
 	"strings"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/onembyte/1mb-hq/internal/board"
 )
 
@@ -25,7 +28,64 @@ func (m *Model) visibleProjects() []board.ProjectData {
 }
 
 func (m *Model) resetProjects() {
+	m.clearProjectOpen()
 	m.projectSelected, m.projectOffset = 0, 0
+}
+
+func (m *Model) clearProjectOpen() {
+	m.projectChoosing = false
+	m.projectOpen, m.projectOpenFor = "", ""
+}
+
+func (m *Model) chooseProject() {
+	rows := m.visibleProjects()
+	if m.start == nil || m.projectSelected < 0 || m.projectSelected >= len(rows) {
+		return
+	}
+	p := rows[m.projectSelected]
+	if p.Folder == "" {
+		m.projectOpenFor, m.projectOpen = p.Project, "Its folder is not on this computer."
+		return
+	}
+	m.projectChoosing = true
+}
+
+func (m *Model) startProject(engine string) tea.Cmd {
+	m.projectChoosing = false
+	rows := m.visibleProjects()
+	if m.start == nil || m.projectSelected < 0 || m.projectSelected >= len(rows) {
+		return nil
+	}
+	p, start := rows[m.projectSelected], m.start
+	m.projectOpenFor, m.projectOpen = p.Project, "Opening "+engine+"."
+	return func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		text, err := start(ctx, p.Folder, engine)
+		return startMsg{key: p.Project, text: text, err: err}
+	}
+}
+
+func (m *Model) projectOpenLine() line {
+	rows := m.visibleProjects()
+	if m.projectSelected < 0 || m.projectSelected >= len(rows) {
+		return nil
+	}
+	p := rows[m.projectSelected]
+	if m.projectChoosing {
+		// A long project name gives way, never the keys.
+		var keys line
+		for _, pair := range [][2]string{{"c", "Claude Code"}, {"x", "Codex"}, {"esc", "cancel"}} {
+			keys = append(keys, seg(" "+pair[0]+" ", "title"), seg(pair[1]+"  ", "muted"))
+		}
+		const lead = " Open a session in "
+		room := max(1, m.width-ansi.StringWidth(lead)-2-lineWidth(keys))
+		return append(line{seg(lead+ansi.Truncate(p.Project, room, "…")+"  ", "muted")}, keys...)
+	}
+	if p.Project == m.projectOpenFor && m.projectOpen != "" {
+		return line{seg(" "+m.projectOpen, "muted")}
+	}
+	return nil
 }
 
 func (m *Model) projectSearchKey(msg tea.KeyPressMsg) {
@@ -69,7 +129,11 @@ func (m *Model) moveProject(delta int) {
 	if len(rows) == 0 {
 		return
 	}
-	m.projectSelected = max(0, min(len(rows)-1, m.projectSelected+delta))
+	selected := max(0, min(len(rows)-1, m.projectSelected+delta))
+	if selected != m.projectSelected {
+		m.clearProjectOpen()
+	}
+	m.projectSelected = selected
 	m.projectDetailOffset = 0
 	m.keepProjectVisible()
 }
@@ -198,9 +262,9 @@ func projectStatus(width int, note string, searchMode ...bool) string {
 	if width >= 140 && !searching {
 		parts = append(parts, segment{" " + note + "  ", "muted", "bar_bg"})
 	}
-	keys := [][2]string{{"up/down", "project"}, {"enter", "details"}, {"pgdn/pgup", "page"}, {"/", "search"}, {"f", "filter"}, {"left/right", "view"}, {"a", "answer"}, {"q", "quit"}}
+	keys := [][2]string{{"up/down", "project"}, {"enter", "details"}, {"pgdn/pgup", "page"}, {"/", "search"}, {"f", "filter"}, {"o", "open"}, {"left/right", "view"}, {"a", "answer"}, {"q", "quit"}}
 	if open {
-		keys = [][2]string{{"up/down", "project"}, {"pgdn/pgup", "details"}, {"enter", "close"}, {"left/right", "view"}, {"q", "quit"}}
+		keys = [][2]string{{"up/down", "project"}, {"pgdn/pgup", "details"}, {"enter", "close"}, {"o", "open"}, {"left/right", "view"}, {"q", "quit"}}
 	}
 	if width < 140 {
 		if open {
@@ -220,9 +284,9 @@ func projectStatus(width int, note string, searchMode ...bool) string {
 
 func projectStatusMore(width int, details ...bool) string {
 	parts := line{{"    ", "muted", "bar_bg"}}
-	keys := [][2]string{{"f", "filter"}, {"left/right", "view"}, {"a", "answer"}, {"q", "quit"}}
+	keys := [][2]string{{"f", "filter"}, {"o", "open"}, {"left/right", "view"}, {"a", "answer"}, {"q", "quit"}}
 	if len(details) > 0 && details[0] {
-		keys = [][2]string{{"left/right", "view"}, {"q", "quit"}}
+		keys = [][2]string{{"o", "open"}, {"left/right", "view"}, {"q", "quit"}}
 	}
 	for _, pair := range keys {
 		parts = append(parts, segment{" " + pair[0] + " ", "title", "bar_bg"}, segment{pair[1] + "  ", "muted", "bar_bg"})
@@ -235,10 +299,10 @@ func renderProjects(d board.ProjectsData, selected, offset, width, height int, n
 }
 
 func renderProjectsState(d board.ProjectsData, selected, offset, width, height int, note, filter string, input answerInput, searching bool) string {
-	return renderProjectsStateAt(d, selected, offset, 0, width, height, note, filter, input, searching, false)
+	return renderProjectsStateAt(d, selected, offset, 0, width, height, note, filter, input, searching, false, nil)
 }
 
-func renderProjectsStateAt(d board.ProjectsData, selected, offset, detailOffset, width, height int, note, filter string, input answerInput, searching, details bool) string {
+func renderProjectsStateAt(d board.ProjectsData, selected, offset, detailOffset, width, height int, note, filter string, input answerInput, searching, details bool, aboveBar line) string {
 	if width <= 0 || height <= 0 {
 		return ""
 	}
@@ -301,7 +365,7 @@ func renderProjectsStateAt(d board.ProjectsData, selected, offset, detailOffset,
 	} else {
 		rows = append(rows, boxSelected(title, body, width, boxHeight, selectedRow)...)
 	}
-	rows = append(rows, fit(nil, width, ""))
+	rows = append(rows, fit(aboveBar, width, ""))
 	if width < 140 {
 		if searching {
 			rows = append(rows, fit(nil, width, "bar_bg"), projectStatus(width, note, true))

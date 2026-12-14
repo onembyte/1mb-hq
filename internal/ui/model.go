@@ -20,6 +20,9 @@ type SendAnswer func(context.Context, string, string, string) error
 // The board never types into a session.
 type JumpSession func(ctx context.Context, a board.LiveAgent) (string, error)
 
+// StartSession opens a new Terminal window running the chosen agent in a project's folder and returns a sentence.
+type StartSession func(ctx context.Context, folder, engine string) (string, error)
+
 // PreviewAnswer says what an answer would write, for the confirmation bar; empty when there is nothing to say.
 type PreviewAnswer func(ctx context.Context, item, decision string) string
 
@@ -55,13 +58,12 @@ type Model struct {
 	sessionDetailOffset int
 	sessionQuote        bool
 	jump                JumpSession
+	start               StartSession
 	previewer           PreviewAnswer
 	local               bool
 	preview             string
 	sessionJump         string
 	sessionJumpFor      string
-	sessionOpen         string
-	sessionOpenFor      string
 	answerFromSession   bool
 	data                board.OverviewData
 	taskData            board.TasksData
@@ -78,6 +80,9 @@ type Model struct {
 	projectFilter       int
 	projectInput        answerInput
 	projectSearching    bool
+	projectChoosing     bool
+	projectOpen         string
+	projectOpenFor      string
 	usageData           board.UsageData
 	usageOffset         int
 	taskSelected        int
@@ -120,10 +125,9 @@ type jumpMsg struct {
 	text string
 	err  error
 }
-type openMsg struct {
-	key  string
-	text string
-	err  error
+type startMsg struct {
+	key, text string
+	err       error
 }
 type previewMsg struct{ item, decision, text string }
 
@@ -161,9 +165,15 @@ func (m *Model) confirm(decision string) tea.Cmd {
 	}
 }
 
-// WithJump lets enter on a chat question and o in Sessions bring the session forward.
+// WithJump lets enter on a question a session asked in its chat bring that session forward.
 func (m Model) WithJump(jump JumpSession) Model {
 	m.jump = jump
+	return m
+}
+
+// WithStart lets o in Projects open a new session in the project's folder.
+func (m Model) WithStart(start StartSession) Model {
+	m.start = start
 	return m
 }
 
@@ -239,6 +249,7 @@ func (m *Model) move(delta int) {
 }
 
 func (m *Model) moveView(delta int) {
+	m.clearProjectOpen()
 	m.agentDetails = false
 	m.projectDetails = false
 	m.sessionQuestions = false
@@ -408,22 +419,27 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.projectSearchKey(msg)
 			return m, nil
 		}
+		if m.tab == 4 && m.projectChoosing {
+			switch msg.String() {
+			case "ctrl+c":
+				return m, tea.Quit
+			case "esc":
+				m.projectChoosing = false
+			case "c":
+				cmd := m.startProject("Claude Code")
+				return m, cmd
+			case "x":
+				cmd := m.startProject("Codex")
+				return m, cmd
+			}
+			return m, nil
+		}
+		if m.tab == 4 && msg.String() == "o" {
+			m.chooseProject()
+			return m, nil
+		}
 		if m.tab == 1 {
 			switch msg.String() {
-			case "o":
-				s, ok := sessionAt(m.sessionData, m.sessionSelected)
-				if m.jump == nil || !ok {
-					return m, nil
-				}
-				key := s.Agent.Session.Session
-				m.sessionOpenFor, m.sessionOpen = key, "Looking for its terminal."
-				jump, agent := m.jump, s.Agent
-				return m, func() tea.Msg {
-					ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-					defer cancel()
-					text, err := jump(ctx, agent)
-					return openMsg{key: key, text: text, err: err}
-				}
 			case "a":
 				if m.sessionQuestions {
 					return m, nil
@@ -617,6 +633,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.projectDetails = !m.projectDetails
 				m.projectDetailOffset = 0
 			} else if m.hasData && (m.tab == 0 || (m.tab >= 1 && m.tab <= 5) && msg.String() == "a") {
+				m.clearProjectOpen()
 				m.projectDetails = false
 				m.screen, m.mode, m.selected, m.notice = answerScreen, browseMode, 0, ""
 			}
@@ -763,11 +780,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.sessionJump = msg.err.Error()
 			}
 		}
-	case openMsg:
-		if msg.key == m.sessionOpenFor {
-			m.sessionOpen = msg.text
+	case startMsg:
+		if msg.key == m.projectOpenFor {
+			m.projectOpen = msg.text
 			if msg.err != nil {
-				m.sessionOpen = msg.err.Error()
+				m.projectOpen = msg.err.Error()
 			}
 		}
 	case previewMsg:
@@ -815,18 +832,14 @@ func (m Model) View() tea.View {
 	} else if m.tab == 0 && m.hasData {
 		content = renderOverview(m.data, width, height, note)
 	} else if m.tab == 1 && m.hasData {
-		opened := ""
-		if s, ok := sessionAt(m.sessionData, m.sessionSelected); ok && s.Agent.Session.Session == m.sessionOpenFor {
-			opened = m.sessionOpen
-		}
-		content = renderSessions(m.sessionData, m.sessionSelected, m.sessionOffset, m.sessionQuestions, m.sessionQuestion, m.sessionDetailOffset, m.sessionQuote, m.sessionJump, opened, width, height, note)
+		content = renderSessions(m.sessionData, m.sessionSelected, m.sessionOffset, m.sessionQuestions, m.sessionQuestion, m.sessionDetailOffset, m.sessionQuote, m.sessionJump, width, height, note)
 	} else if m.tab == 2 && m.hasData {
 		content = renderTasks(m.taskData, m.taskSelected, m.taskProjectOffset, m.taskStepOffset, width, height, note)
 	} else if m.tab == 3 && m.hasData {
 		content = renderAgentsAt(m.agentData, m.agentSelected, m.agentOffset, m.agentDetailOffset, width, height, note, m.agentDetails)
 	} else if m.tab == 4 && m.hasData {
 		content = renderProjectsStateAt(m.projectData, m.projectSelected, m.projectOffset, m.projectDetailOffset, width, height, note,
-			board.ProjectFilters[m.projectFilter], m.projectInput, m.projectSearching, m.projectDetails)
+			board.ProjectFilters[m.projectFilter], m.projectInput, m.projectSearching, m.projectDetails, m.projectOpenLine())
 	} else if m.tab == 5 && m.hasData {
 		content = renderUsage(m.usageData, m.usageOffset, width, height, note)
 	} else {

@@ -160,3 +160,18 @@ Number decisions and never edit them away; a changed decision is a new entry tha
   `codex resume`, would put two processes on one conversation, each writing its own replies.
 - Rejected: resuming the session in a new window; opening it inside the board's terminal.
 - Supersedes: none.
+
+## D-016: `o` in Projects starts a session in the project's folder
+
+- Who and when: the maintainer, 2026-12-14 ("not in sessions, in projects"; they picked "Claude or Codex" over
+  Claude Code alone, Codex alone or a plain shell), and their agent for the details
+- What: in Projects, `o` on a project asks which agent: `c` starts Claude Code and `x` starts Codex, with `claude` or
+  `codex` run in the project's folder in a new Terminal window; `esc` cancels. The board stays in its own terminal.
+  The folder comes from this computer's files, so a project read from a board server says it has none. The folder
+  reaches AppleScript as an argument; the program is one of two fixed names. The board still never types into a
+  running session; it now starts one when the person asks.
+- Why: the maintainer wants to begin work on a project from the board, without leaving it.
+- Rejected: `o` in Sessions (D-015), taken out before it was pushed. Starting the agent inside the board's own
+  terminal, which would end the board.
+- Supersedes: D-015. What it left behind stays: the jump takes the whole session, Codex sessions carry the pid that
+  holds their lock, and the jump's sentences no longer say "answer it there".

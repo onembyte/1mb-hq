@@ -160,6 +160,7 @@ type ProjectRow struct {
 	Project    string   `json:"project"`
 	Category   string   `json:"category"`
 	Name       string   `json:"name"`
+	Folder     string   `json:"folder,omitempty"`
 	Archived   string   `json:"archived"`
 	LastCommit string   `json:"last_commit"`
 	Dirty      int      `json:"dirty"`

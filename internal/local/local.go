@@ -122,7 +122,7 @@ func readProject(fsys fs.FS, p project, git Git, f *board.Feed) {
 	health, remote, isGit := git(p.dir)
 	counts := &f.ProjectsView.Counts
 	row := board.ProjectRow{Project: label, Category: p.category, Name: p.name, LastCommit: health.LastCommit,
-		Dirty: health.Dirty, Unpushed: health.Ahead}
+		Folder: "/" + p.dir, Dirty: health.Dirty, Unpushed: health.Ahead}
 	if archived {
 		row.Archived = "archived"
 		counts.Archived++

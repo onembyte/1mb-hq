@@ -624,14 +624,12 @@
 <text x="372" y="764" textLength="63" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">session</text>
 <text x="462" y="764" textLength="45" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">enter</text>
 <text x="516" y="764" textLength="81" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">questions</text>
-<text x="624" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">o</text>
-<text x="642" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">open</text>
-<text x="705" y="764" textLength="90" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">left/right</text>
-<text x="804" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">view</text>
-<text x="867" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">a</text>
-<text x="885" y="764" textLength="54" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">answer</text>
-<text x="966" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">q</text>
-<text x="984" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">quit</text>
+<text x="624" y="764" textLength="90" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">left/right</text>
+<text x="723" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">view</text>
+<text x="786" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">a</text>
+<text x="804" y="764" textLength="54" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">answer</text>
+<text x="885" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">q</text>
+<text x="903" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">quit</text>
 </g>
 <g class="f f2">
 <rect x="12" y="12" width="36" height="18" fill="#4a4263"/>
@@ -1434,11 +1432,13 @@
 <text x="777" y="764" textLength="54" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">search</text>
 <text x="858" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">f</text>
 <text x="876" y="764" textLength="54" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">filter</text>
-<text x="957" y="764" textLength="90" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">left/right</text>
-<text x="1056" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">view</text>
-<text x="1119" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">a</text>
-<text x="1137" y="764" textLength="54" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">answer</text>
-<text x="1218" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">q</text>
-<text x="1236" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">quit</text>
+<text x="957" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">o</text>
+<text x="975" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">open</text>
+<text x="1038" y="764" textLength="90" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">left/right</text>
+<text x="1137" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">view</text>
+<text x="1200" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">a</text>
+<text x="1218" y="764" textLength="54" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">answer</text>
+<text x="1299" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">q</text>
+<text x="1317" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">quit</text>
 </g>
 </svg>
