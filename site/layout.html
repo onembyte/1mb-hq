@@ -1,0 +1,53 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>{{template "title" .}}</title>
+<meta name="description" content="{{.Description}}">
+{{if .Canonical}}<link rel="canonical" href="{{.Canonical}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="1mb-hq">
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:description" content="{{.Description}}">
+<meta property="og:url" content="{{.Canonical}}">
+<meta property="og:image" content="{{.Base}}social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="1mb-hq, a terminal dashboard for Claude Code and Codex, beside its overview of waiting steps and sessions">
+<meta name="twitter:card" content="summary_large_image">
+{{else}}<meta name="robots" content="noindex">
+{{end}}<link rel="icon" type="image/svg+xml" href="{{.Root}}favicon.svg">
+<link rel="stylesheet" href="{{.Root}}style.css">
+{{block "head" .}}{{end}}
+</head>
+<body>
+<div class="frame">
+<header class="site-header grid">
+  <a class="wordmark" href="{{.Root}}./">1mb-hq</a>
+  <p class="descriptor muted">A terminal dashboard for Claude Code and Codex</p>
+  <nav class="site-nav" aria-label="Main navigation">
+    <ul class="link-row">{{range .Nav}}
+      <li><a href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{.Label}}</a></li>{{end}}
+    </ul>
+  </nav>
+</header>
+<main>{{template "main" .}}</main>
+<footer class="site-footer grid">
+  <div class="footer-name"><p>1mb-hq</p><a href="https://github.com/onembyte/1mb-hq/blob/master/LICENSE.md">MIT License</a></div>
+  <ul class="footer-links link-row">
+    <li><a href="https://github.com/onembyte/1mb-hq/releases">Releases</a></li>
+    <li><a href="https://github.com/onembyte/1mb-hq">Source</a></li>
+    <li><a href="https://github.com/onembyte/1mb-hq/issues">Issues</a></li>
+  </ul>
+  <p class="footer-note">This site sets no cookies, runs no scripts and loads nothing from elsewhere. GitHub Pages serves it.</p>
+</footer>
+</div>
+</body>
+</html>
+{{end}}
+{{define "guide-links"}}<h2>Guides</h2>
+<nav aria-label="Guides"><ul>{{range .Guides}}
+  <li><a href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{.Label}}</a></li>{{end}}
+</ul></nav>{{end}}

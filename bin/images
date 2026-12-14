@@ -1,0 +1,37 @@
+#!/bin/bash
+# Draws the two raster pictures the website and the directories use, from files the tests already draw:
+#   docs/social-preview.png  1280x640, the link card, from site/card.html
+#   docs/demo.gif            the tour's six views, three seconds each, from docs/screens/*.svg
+# Needs Google Chrome (headless) and ffmpeg. Draw the SVGs first: go test ./internal/ui -run TestScreens -update
+# Usage: bin/images        Check: go test ./internal/site
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+chrome="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
+[ -x "$chrome" ] || { echo "no Chrome at $chrome: set CHROME" >&2; exit 1; }
+command -v ffmpeg >/dev/null || { echo "no ffmpeg on PATH" >&2; exit 1; }
+
+work="$(mktemp -d "${TMPDIR:-/tmp}/1mb-hq-images.XXXXXX")"
+trap 'rm -rf -- "$work"' EXIT
+
+# shot FILE WIDTH HEIGHT OUT: one screenshot at device scale 1, in a profile of its own.
+shot() {
+	"$chrome" --headless=new --disable-gpu --hide-scrollbars --no-first-run --no-default-browser-check \
+		--force-device-scale-factor=1 --user-data-dir="$work/profile" --window-size="$2,$3" \
+		--screenshot="$4" "file://$PWD/$1" >/dev/null 2>&1
+	[ -s "$4" ] || { echo "Chrome drew nothing for $1" >&2; exit 1; }
+}
+
+shot site/card.html 1280 640 docs/social-preview.png
+
+# The tour's order, as in internal/ui's TestScreens.
+i=0
+for view in overview sessions tasks confirm usage projects; do
+	i=$((i + 1))
+	shot "docs/screens/$view.svg" 1464 780 "$work/frame$i.png"
+done
+ffmpeg -loglevel error -y -framerate 1/3 -i "$work/frame%d.png" \
+	-vf "scale=1280:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=48:stats_mode=full[p];[b][p]paletteuse=dither=none" \
+	-loop 0 docs/demo.gif
+
+ls -l docs/social-preview.png docs/demo.gif

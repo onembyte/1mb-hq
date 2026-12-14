@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Watch Codex threads and limits from the terminal</title>
+<meta name="description" content="See open Codex threads, recent runs and limit windows beside Claude Code in 1mb-hq, and learn which records the board reads and skips.">
+<link rel="canonical" href="https://onembyte.github.io/1mb-hq/guides/codex/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="1mb-hq">
+<meta property="og:title" content="Watch Codex threads and limits from the terminal">
+<meta property="og:description" content="See open Codex threads, recent runs and limit windows beside Claude Code in 1mb-hq, and learn which records the board reads and skips.">
+<meta property="og:url" content="https://onembyte.github.io/1mb-hq/guides/codex/">
+<meta property="og:image" content="https://onembyte.github.io/1mb-hq/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="1mb-hq, a terminal dashboard for Claude Code and Codex, beside its overview of waiting steps and sessions">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<div class="frame">
+<header class="site-header grid">
+  <a class="wordmark" href="../.././">1mb-hq</a>
+  <p class="descriptor muted">A terminal dashboard for Claude Code and Codex</p>
+  <nav class="site-nav" aria-label="Main navigation">
+    <ul class="link-row">
+      <li><a href="../../install/">Install</a></li>
+      <li><a href="../../guides/claude-code/">Guides</a></li>
+      <li><a href="../../privacy/">Privacy</a></li>
+      <li><a href="../../compare/herdr/">Compare</a></li>
+      <li><a href="https://github.com/onembyte/1mb-hq">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+<div class="document grid">
+<article class="article">
+  <header><p class="label">Guide / Codex</p><h1>Watch Codex threads and limits from the terminal</h1><p>Codex's own files supply thread names, models, state and limit windows. There is nothing to configure for usage limits.</p></header>
+  <section>
+    <h2>What you see</h2>
+    <p>Open Codex threads sit beside Claude Code's sessions, grouped by project, with the thread's name, model and state. Agents shows the runs of the last seven days, including headless <code>codex exec</code> runs.</p>
+  </section>
+  <section>
+    <h2>Which threads are open</h2>
+    <p>The board runs <code>lsof</code> on <code>~/.codex/thread-writer-locks</code> to see which threads a running process holds. Without <code>lsof</code>, a thread that moved in the last five minutes counts as open.</p>
+  </section>
+  <section>
+    <h2>Limits with no setup</h2>
+    <p>Codex writes its own limit readings into its records: the five-hour and weekly windows, each with the share used and the reset time. The Usage view shows the newest. Nothing to configure.</p>
+  </section>
+  <section>
+    <h2>What it does not show</h2>
+    <p>Codex does not record approvals in its rollouts, so a Codex thread is never shown as waiting on you. The steps that wait on you come from the plans.</p>
+    <p>A thread's instructions, prompts, replies, tool input and output and error text are skipped as the files are read.</p>
+  </section>
+  <section>
+    <h2>Another Codex home</h2>
+    <p>Set <code>CODEX_HOME</code> and the board reads there instead of <code>~/.codex</code>.</p>
+  </section>
+  <section>
+    <h2>Gates for Codex</h2>
+    <p>Copy <code>skill/methodical/</code> from the repo to <code>~/.codex/skills/methodical/</code>. It carries <code>agents/openai.yaml</code> for Codex.</p>
+    <p><a href="../../guides/answering-a-step/">How to mark and answer a waiting step</a></p>
+  </section>
+</article>
+<aside aria-label="Guide navigation and files">
+  <h2>Guides</h2>
+<nav aria-label="Guides"><ul>
+  <li><a href="../../guides/claude-code/">Claude Code</a></li>
+  <li><a href="../../guides/codex/" aria-current="page">Codex</a></li>
+  <li><a href="../../guides/answering-a-step/">Answering a step</a></li>
+</ul></nav>
+  <h2>Files it reads</h2>
+  <ul><li><code>~/.codex/sessions/</code></li><li><code>~/.codex/session_index.jsonl</code></li><li><code>~/.codex/thread-writer-locks</code></li></ul>
+</aside>
+</div>
+</main>
+<footer class="site-footer grid">
+  <div class="footer-name"><p>1mb-hq</p><a href="https://github.com/onembyte/1mb-hq/blob/master/LICENSE.md">MIT License</a></div>
+  <ul class="footer-links link-row">
+    <li><a href="https://github.com/onembyte/1mb-hq/releases">Releases</a></li>
+    <li><a href="https://github.com/onembyte/1mb-hq">Source</a></li>
+    <li><a href="https://github.com/onembyte/1mb-hq/issues">Issues</a></li>
+  </ul>
+  <p class="footer-note">This site sets no cookies, runs no scripts and loads nothing from elsewhere. GitHub Pages serves it.</p>
+</footer>
+</div>
+</body>
+</html>

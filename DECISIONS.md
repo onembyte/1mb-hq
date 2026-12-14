@@ -119,3 +119,16 @@ Number decisions and never edit them away; a changed decision is a new entry tha
 - Why: Homebrew 7 accepts only `conflicts_with cask:` in a cask, and the audit fails on `formula:`.
 - Rejected: a different binary name, which would break every instruction that says `hq`.
 - Supersedes: D-009, where it says the cask conflicts with homebrew/core's `hq`. The rest of D-009 stands.
+
+## D-013: The public launch kit ships; the posts stay with the maintainer
+
+- Who and when: the maintainer's agent, 2026-12-14
+- What: `docs/launch/README.md` holds what any directory or reader may see: the taglines, the descriptions, each
+  list's entry in its own format, the pictures and the facts every text keeps to. The drafts of the Show HN, Reddit,
+  DEV and Product Hunt posts, the notes for answering comments and the ledger of submissions stay on the
+  maintainer's disk.
+- Why: `docs/` is what Pages serves, so anything in it is public before the posts are approved. A post read before it
+  is posted, or answers prepared ahead of the questions, would look staged, and some places ask the maker to write
+  in their own voice.
+- Rejected: the whole kit in `docs/launch/`, as the plan first said.
+- Supersedes: none.

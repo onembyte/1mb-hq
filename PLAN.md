@@ -49,10 +49,10 @@ Mark gates **(ask)**; use `todo`, `doing`, `done YYYY-MM-DD`, `blocked: reason` 
 | 5 | A baseline of how people find and install the board | the maintainer's private report holds the release checks, the metadata, the search results and the traffic, dated | done 2026-12-14 |
 | 6 | The licence reads as MIT | `TestLicences` holds `LICENSE.md` to the MIT text alone and the README to the skill's terms (D-008) | done 2026-12-14 |
 | 7 | A README a stranger understands at a glance | the first screen says what the board is, shows it, and gives the install commands and what it reads; a test checks that every flag the README names is one `hq` has | done 2026-12-14 |
-| 8 | A tour, a social card and a GIF | `TestScreens` also draws `docs/screens/tour.svg`; `bin/images` draws the 1280x640 card and the GIF from the board's pictures (D-011) | todo |
+| 8 | A tour, a social card and a GIF | `TestScreens` also draws `docs/screens/tour.svg`; `bin/images` draws the 1280x640 card and the GIF from the board's pictures (D-011) | done 2026-12-14 |
 | 9 | A Homebrew cask from the release's own sums | `go run ./cmd/release -cask v0.1.0` prints a cask whose sums are the release's; on macOS arm64 a local copy of the tap passes `brew audit`, installs it, runs `hq -version` and uninstalls it, leaving Homebrew's trust list as it was (D-009) | done 2026-12-14 |
-| 10 | The website, in `docs/` | `TestSite` checks every page's links, canonical address, sitemap entry and images; screenshots at 1920, 1440 and 390 pixels looked at (D-010) | todo |
-| 11 | The launch kit, in `docs/launch/` | the directory entries, a Show HN, one Reddit post, a DEV article and short replies, each claim checked against the code or the docs | todo |
+| 10 | The website, in `docs/` | `TestSite` checks every page's links, canonical address, sitemap entry and images; screenshots at 1920, 1440 and 390 pixels looked at (D-010) | done 2026-12-14 |
+| 11 | The launch kit: the public part in `docs/launch/`, the posts kept privately (D-013) | the directory entries, a Show HN, one Reddit post, a DEV article and short replies, each claim checked against the code or the docs | done 2026-12-14 |
 | 12 | Publish the repo and its metadata **(ask)** | `master` pushed; the description and topics set; Pages serves `docs/` at `onembyte.github.io/1mb-hq/` and the homepage points there; pkg.go.dev and GitHub name MIT | todo |
 | 13 | The cask in the tap **(ask)** | `brew install onembyte/tap/1mb-hq` installs the release on a clean Homebrew and `hq -version` prints it | todo |
 | 14 | Search engines and directories **(ask)** | each submission's address or receipt and each result recorded by the maintainer; Search Console and Bing verified by the maintainer | todo |

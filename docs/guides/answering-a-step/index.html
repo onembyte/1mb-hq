@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Approve an agent's step from the terminal</title>
+<meta name="description" content="Mark a plan step with (ask), answer it from 1mb-hq, and see the exact decision appended to the project&#39;s own DECISIONS.md for the agent to read.">
+<link rel="canonical" href="https://onembyte.github.io/1mb-hq/guides/answering-a-step/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="1mb-hq">
+<meta property="og:title" content="Approve an agent&#39;s step from the terminal">
+<meta property="og:description" content="Mark a plan step with (ask), answer it from 1mb-hq, and see the exact decision appended to the project&#39;s own DECISIONS.md for the agent to read.">
+<meta property="og:url" content="https://onembyte.github.io/1mb-hq/guides/answering-a-step/">
+<meta property="og:image" content="https://onembyte.github.io/1mb-hq/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="1mb-hq, a terminal dashboard for Claude Code and Codex, beside its overview of waiting steps and sessions">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<div class="frame">
+<header class="site-header grid">
+  <a class="wordmark" href="../.././">1mb-hq</a>
+  <p class="descriptor muted">A terminal dashboard for Claude Code and Codex</p>
+  <nav class="site-nav" aria-label="Main navigation">
+    <ul class="link-row">
+      <li><a href="../../install/">Install</a></li>
+      <li><a href="../../guides/claude-code/">Guides</a></li>
+      <li><a href="../../privacy/">Privacy</a></li>
+      <li><a href="../../compare/herdr/">Compare</a></li>
+      <li><a href="https://github.com/onembyte/1mb-hq">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+<div class="document grid">
+<article class="article">
+  <header><p class="label">Guide / Answering a step</p><h1>Approve an agent's step from the terminal</h1><p>A plan marks the gate. You answer on the board. The agent reads the answer in the project's own files.</p></header>
+  <section>
+    <h2>Mark the gate</h2>
+    <p>The methodical skill's plan is a table in <code>PLAN.md</code>. A step that needs a person's yes carries <strong>(ask)</strong>. Statuses are <code>todo</code>, <code>doing</code>, <code>done YYYY-MM-DD</code>, <code>blocked: reason</code> or <code>dropped</code>.</p>
+    <p>For example, this made-up plan has two completed steps and a gate next:</p>
+    <pre><code>| # | Step | Done when | Status |
+|---|---|---|---|
+| 1 | Read the staging settings | the settings are documented | done 2026-12-04 |
+| 2 | Check the health endpoint | the endpoint test passes | done 2026-12-05 |
+| 3 | Deploy to the staging box **(ask)** | the box serves /health | todo |</code></pre>
+    <p>When that step is the plan's next open one, the agent stops there and the board lists it under Waiting on you.</p>
+  </section>
+  <section>
+    <h2>Answer it</h2>
+    <p>Press <kbd>a</kbd> from any view to open Waiting on you. <kbd>up</kbd> and <kbd>down</kbd> select a step; <kbd>enter</kbd> opens its choices below its full text. <kbd>a</kbd>, <kbd>d</kbd> and <kbd>t</kbd> pick Approve, Disapprove and Write an answer directly.</p>
+    <p>The confirmation bar names the entry it will add, for example <code>adds D-004 to DECISIONS.md</code>. <kbd>y</kbd> writes it; <kbd>n</kbd> or <kbd>esc</kbd> cancels.</p>
+  </section>
+  <figure class="screen">
+    <img src="../../screens/confirm.svg" width="1464" height="780" alt="Approving a step: the confirmation bar names the decision it will add">
+    <figcaption class="caption">An approval in the board's made-up projects. The confirmation names the file and decision before anything is written.</figcaption>
+  </figure>
+  <section>
+    <h2>What gets written</h2>
+    <p>The next numbered decision is appended to <code>DECISIONS.md</code>, signed with your git <code>user.name</code>. Here is the entry the board writes for the example:</p>
+    <pre><code>## D-004: Step 3 approved on the board
+
+- Who and when: Sam, 2026-12-05 10:41 &#43;0000, on the board.
+- What: approve step 3 of PLAN.md, &#34;Deploy to the staging box (ask)&#34;. An approval covers this step only.
+- Why: not given on the board.
+- Rejected: none.
+- Supersedes: none.
+</code></pre>
+    <p>An approval covers that step only. A disapproval means the step is not done. A written answer is the person's instruction for it. A later answer to the same step supersedes the earlier one.</p>
+    <p>The board never rewrites the file and writes nothing if the step no longer waits on you.</p>
+  </section>
+  <section>
+    <h2>Install the skill</h2>
+    <p>For Claude Code, copy <code>skill/methodical/</code> to <code>~/.claude/skills/methodical/</code>. For Codex, copy it to <code>~/.codex/skills/methodical/</code>.</p>
+    <p>Its checker reports what a project is missing:</p>
+    <pre><code>python3 skill/methodical/scripts/check.py --project ~/code/shop</code></pre>
+    <p>The board reads any project whose <code>PLAN.md</code> uses the step table, whether or not the skill is installed.</p>
+  </section>
+</article>
+<aside aria-label="Guide navigation and files">
+  <h2>Guides</h2>
+<nav aria-label="Guides"><ul>
+  <li><a href="../../guides/claude-code/">Claude Code</a></li>
+  <li><a href="../../guides/codex/">Codex</a></li>
+  <li><a href="../../guides/answering-a-step/" aria-current="page">Answering a step</a></li>
+</ul></nav>
+  <h2>Files it reads</h2>
+  <ul><li><code>PLAN.md</code></li><li><code>project.yaml</code></li><li><code>DECISIONS.md</code></li></ul>
+  <p>The only write is an answer appended to <code>DECISIONS.md</code>.</p>
+</aside>
+</div>
+</main>
+<footer class="site-footer grid">
+  <div class="footer-name"><p>1mb-hq</p><a href="https://github.com/onembyte/1mb-hq/blob/master/LICENSE.md">MIT License</a></div>
+  <ul class="footer-links link-row">
+    <li><a href="https://github.com/onembyte/1mb-hq/releases">Releases</a></li>
+    <li><a href="https://github.com/onembyte/1mb-hq">Source</a></li>
+    <li><a href="https://github.com/onembyte/1mb-hq/issues">Issues</a></li>
+  </ul>
+  <p class="footer-note">This site sets no cookies, runs no scripts and loads nothing from elsewhere. GitHub Pages serves it.</p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+{{define "title"}}Install 1mb-hq{{end}}
+{{define "description"}}Install the hq terminal board with Go or a release archive for macOS or Linux, find your projects, and learn the command's options.{{end}}
+{{define "main"}}
+<div class="document grid">
+<article class="article">
+  <header><p class="label">Install</p><h1>Install 1mb-hq</h1><p>One binary reads the projects and agent records already on your computer. Start it in the folder that holds your projects.</p></header>
+  <section>
+    <h2>With Go</h2>
+    <p>Use Go 1.26 or later:</p>
+    <pre><code>go install github.com/onembyte/1mb-hq/cmd/hq@latest</code></pre>
+    <p>Go puts <code>hq</code> in <code>$(go env GOPATH)/bin</code>. Add that folder to your <code>PATH</code>.</p>
+  </section>
+  <section>
+    <h2>From a release</h2>
+    <p>Download the archive for your computer and <a href="https://github.com/onembyte/1mb-hq/releases/download/{{.Release}}/SHA256SUMS">SHA256SUMS</a> from release {{.Release}}.</p>
+    <div class="table-scroll" role="region" aria-label="Release archives" tabindex="0">
+      <table class="archives"><thead><tr><th scope="col">Computer</th><th scope="col">Archive</th></tr></thead><tbody>
+        <tr><th scope="row">macOS Apple silicon</th><td><a href="https://github.com/onembyte/1mb-hq/releases/download/{{.Release}}/1mb-hq_{{.Version}}_darwin_arm64.tar.gz">1mb-hq_{{.Version}}_darwin_arm64.tar.gz</a></td></tr>
+        <tr><th scope="row">macOS Intel</th><td><a href="https://github.com/onembyte/1mb-hq/releases/download/{{.Release}}/1mb-hq_{{.Version}}_darwin_amd64.tar.gz">1mb-hq_{{.Version}}_darwin_amd64.tar.gz</a></td></tr>
+        <tr><th scope="row">Linux arm64</th><td><a href="https://github.com/onembyte/1mb-hq/releases/download/{{.Release}}/1mb-hq_{{.Version}}_linux_arm64.tar.gz">1mb-hq_{{.Version}}_linux_arm64.tar.gz</a></td></tr>
+        <tr><th scope="row">Linux x86-64</th><td><a href="https://github.com/onembyte/1mb-hq/releases/download/{{.Release}}/1mb-hq_{{.Version}}_linux_amd64.tar.gz">1mb-hq_{{.Version}}_linux_amd64.tar.gz</a></td></tr>
+      </tbody></table>
+    </div>
+    <p>Check the archive, unpack it, and put <code>hq</code> in a folder on your <code>PATH</code>. For macOS Apple silicon, with <code>~/.local/bin/</code> on your path:</p>
+    <pre><code>shasum -a 256 -c SHA256SUMS --ignore-missing
+tar -xzf 1mb-hq_{{.Version}}_darwin_arm64.tar.gz
+mv 1mb-hq_{{.Version}}_darwin_arm64/hq ~/.local/bin/</code></pre>
+    <p>Each archive holds <code>hq</code>, the README, the licence and the notices of everything built in.</p>
+    <p>The macOS binaries are signed with a Developer ID and notarized by Apple, so they run without a warning.</p>
+    <p>The Linux builds come from the same command and tests, but have not been run on Linux yet.</p>
+  </section>
+  <section>
+    <h2>From the source</h2>
+    <pre><code>git clone https://github.com/onembyte/1mb-hq
+cd 1mb-hq
+go run ./cmd/hq
+go test ./...</code></pre>
+  </section>
+  <section>
+    <h2>First run</h2>
+    <p>A project is a folder with a <code>PLAN.md</code> or a <code>project.yaml</code>. The board finds one in the folder it starts in, in a folder straight inside it (<code>~/code/shop</code>), or one level further down by category (<code>~/code/web/shop</code>).</p>
+    <p>To name other folders:</p>
+    <pre><code>hq -roots ~/code,~/work</code></pre>
+    <p>Projects show at once. Sessions and usage follow a few seconds later, once the board has read the last seven days of Claude Code and Codex records. The status bar says <code>reading sessions and usage</code> meanwhile.</p>
+    <p>It reads again every 10 seconds. <kbd>r</kbd> reads now; <kbd>q</kbd> quits.</p>
+  </section>
+  <section>
+    <h2>Options</h2>
+    <div class="table-scroll" role="region" aria-label="Command options" tabindex="0">
+      <table><thead><tr><th scope="col">Option</th><th scope="col">What it does</th><th scope="col">Default</th></tr></thead><tbody>
+        <tr><th scope="row"><code>-roots</code></th><td>Folders holding projects, comma-separated</td><td>The current folder</td></tr>
+        <tr><th scope="row"><code>-every</code></th><td>How often to read again</td><td>10s, or 30s from a server</td></tr>
+        <tr><th scope="row"><code>-frame WIDTHxHEIGHT</code></th><td>Print one Overview frame and exit</td><td>No frame requested</td></tr>
+        <tr><th scope="row"><code>-version</code></th><td>The version and the commit it was built from</td><td>Start the board</td></tr>
+        <tr><th scope="row"><code>-url</code></th><td>A board server instead of this computer's files</td><td><code>$HQ_URL</code></td></tr>
+        <tr><th scope="row"><code>-host</code></th><td>The name a board server gives this computer's sessions</td><td><code>$HQ_HOST</code></td></tr>
+      </tbody></table>
+    </div>
+    <p><code>CLAUDE_CONFIG_DIR</code> and <code>CODEX_HOME</code> move where it looks for Claude Code's and Codex's files.</p>
+  </section>
+  <section>
+    <h2>Update and remove</h2>
+    <p>Install a new release the same way. To remove the board, delete the <code>hq</code> binary. It keeps no data of its own.</p>
+    <p>If you set up the <a href="{{.Root}}guides/claude-code/">limits script for Claude Code</a>, take it out of your status line setting and delete <code>~/.claude/rate-limits.json</code>.</p>
+  </section>
+</article>
+<aside aria-label="Installation facts">
+  <p class="release">Release {{.Release}}</p>
+  <ul><li>macOS Apple silicon</li><li>macOS Intel</li><li>Linux arm64</li><li>Linux x86-64</li></ul>
+  <p>Needs: nothing else; <code>git</code> and <code>lsof</code> are used when present.</p>
+  {{template "guide-links" .}}
+</aside>
+</div>
+{{end}}

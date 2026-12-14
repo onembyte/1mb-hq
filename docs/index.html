@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>1mb-hq: a terminal dashboard for Claude Code and Codex</title>
+<meta name="description" content="A local terminal dashboard for waiting plan steps, Claude Code and Codex sessions, progress, git work and usage limits across your projects.">
+<link rel="canonical" href="https://onembyte.github.io/1mb-hq/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="1mb-hq">
+<meta property="og:title" content="1mb-hq: a terminal dashboard for Claude Code and Codex">
+<meta property="og:description" content="A local terminal dashboard for waiting plan steps, Claude Code and Codex sessions, progress, git work and usage limits across your projects.">
+<meta property="og:url" content="https://onembyte.github.io/1mb-hq/">
+<meta property="og:image" content="https://onembyte.github.io/1mb-hq/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="1mb-hq, a terminal dashboard for Claude Code and Codex, beside its overview of waiting steps and sessions">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"1mb-hq","url":"https://onembyte.github.io/1mb-hq/","description":"A local terminal dashboard for waiting plan steps, Claude Code and Codex sessions, progress, git work and usage limits across your projects.","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux","softwareVersion":"0.1.0","license":"https://opensource.org/licenses/MIT","downloadUrl":"https://github.com/onembyte/1mb-hq/releases/latest","codeRepository":"https://github.com/onembyte/1mb-hq","programmingLanguage":"Go"}</script>
+</head>
+<body>
+<div class="frame">
+<header class="site-header grid">
+  <a class="wordmark" href="./">1mb-hq</a>
+  <p class="descriptor muted">A terminal dashboard for Claude Code and Codex</p>
+  <nav class="site-nav" aria-label="Main navigation">
+    <ul class="link-row">
+      <li><a href="install/">Install</a></li>
+      <li><a href="guides/claude-code/">Guides</a></li>
+      <li><a href="privacy/">Privacy</a></li>
+      <li><a href="compare/herdr/">Compare</a></li>
+      <li><a href="https://github.com/onembyte/1mb-hq">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+<section class="hero grid" aria-label="Introducing 1mb-hq">
+  <h1>A terminal dashboard for Claude Code and Codex</h1>
+  <div class="hero-copy">
+    <p>It shows the steps that wait on your yes, the Claude Code and Codex sessions running now, each plan's progress, the work not yet committed or pushed, and your usage limits, across every project. It reads files already on your computer and sends nothing anywhere.</p>
+    <pre class="install-command"><code>go install github.com/onembyte/1mb-hq/cmd/hq@latest
+hq -roots ~/code</code></pre>
+    <ul class="link-row">
+      <li><a href="install/">Other ways to install</a></li>
+      <li><a href="privacy/">What it reads</a></li>
+    </ul>
+  </div>
+  <figure class="screen">
+    <img src="screens/tour.svg" width="1464" height="780" alt="The board in turn: the Overview, live sessions, open tasks, the bar that confirms an approval, the usage limits and the projects">
+    <figcaption class="caption">The board's own frames, drawn by its tests from made-up projects. The tour holds still where motion is reduced.</figcaption>
+  </figure>
+</section>
+<section class="home-section grid" aria-label="From a plan to a decision">
+  <header class="section-heading">
+    <p class="label">From a plan to a decision</p>
+    <h2>An answer lands in the project's own files</h2>
+  </header>
+  <div class="mechanism">
+    <p class="number">1</p>
+    <h3>The plan marks a gate</h3>
+    <p>An agent working with the methodical skill keeps its plan in <code>PLAN.md</code> and marks a step that needs a person with <code>(ask)</code>.</p>
+    <pre><code>| # | Step | Done when | Status |
+|---|---|---|---|
+| 3 | Deploy to the staging box **(ask)** | the box serves /health | todo |</code></pre>
+  </div>
+  <div class="mechanism">
+    <p class="number">2</p>
+    <h3>The board asks you</h3>
+    <p>When the agent reaches it, the step waits on you on the board. Press <kbd>a</kbd>, choose Approve, and the bar says what it will write.</p>
+    <pre class="wait"><code>Approve 3 in tools/notes?  y yes   n no   adds D-004 to DECISIONS.md</code></pre>
+  </div>
+  <div class="mechanism">
+    <p class="number">3</p>
+    <h3>The agent reads the answer</h3>
+    <p>The board appends the next numbered decision. The skill tells the agent to look there before it crosses the step.</p>
+    <pre><code>## D-004: Step 3 approved on the board
+
+- Who and when: Sam, 2026-12-05 10:41 &#43;0000, on the board.
+- What: approve step 3 of PLAN.md, &#34;Deploy to the staging box (ask)&#34;. An approval covers this step only.
+- Why: not given on the board.
+- Rejected: none.
+- Supersedes: none.
+</code></pre>
+  </div>
+  <div class="section-note">
+    <p>That is the board's only write. It never rewrites the file, and writes nothing if the step no longer waits.</p>
+    <a href="guides/answering-a-step/">How answering works</a>
+  </div>
+</section>
+<section class="home-section grid" aria-label="What it shows">
+  <header class="section-heading">
+    <p class="label">What it shows</p>
+    <h2>One screen across your projects</h2>
+  </header>
+  <div class="features">
+    <div class="feature"><h3>Waiting on you</h3><p>Steps marked <code>(ask)</code> that an agent has reached, in every project.</p></div>
+    <div class="feature"><h3>Sessions</h3><p>Live Claude Code sessions and open Codex threads, grouped by project, with state, model and the tool in use.</p></div>
+    <div class="feature"><h3>Plans</h3><p>Each active plan's progress and next step.</p></div>
+    <div class="feature"><h3>Unsaved work</h3><p>Projects with uncommitted or unpushed changes, from git.</p></div>
+    <div class="feature"><h3>Usage</h3><p>Both tools' limit windows with their reset times, and tokens per day and per project.</p></div>
+  </div>
+</section>
+<section class="home-section grid" aria-label="What it touches">
+  <header class="section-heading">
+    <p class="label">What it touches</p>
+    <h2>Local, and read-only but for one file</h2>
+  </header>
+  <div class="half">
+    <h3>What it reads</h3>
+    <ul>
+      <li>Each project's <code>PLAN.md</code>, <code>project.yaml</code>, <code>DECISIONS.md</code> and git state.</li>
+      <li>Claude Code's <code>~/.claude</code> and Codex's <code>~/.codex</code>.</li>
+    </ul>
+    <a href="privacy/">The privacy page</a>
+  </div>
+  <div class="half">
+    <h3>What it never does</h3>
+    <ul>
+      <li>Opens no port, keeps no data of its own and sends nothing.</li>
+      <li>Never shows your prompts, replies or tool output.</li>
+      <li>Never types into a session.</li>
+    </ul>
+  </div>
+</section>
+<section class="home-section grid" aria-label="Where it fits">
+  <header class="section-heading">
+    <p class="label">Where it fits</p>
+    <h2>Not a multiplexer, not an agent</h2>
+  </header>
+  <div class="full">
+    <p>1mb-hq does not start, run or host agents and needs no tmux. Tools such as Herdr and Agent Deck run your agents' terminals; 1mb-hq reads what the agents and plans already write.</p>
+    <ul class="link-row">
+      <li><a href="compare/herdr/">1mb-hq and Herdr</a></li>
+      <li><a href="compare/agent-deck/">1mb-hq and Agent Deck</a></li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="site-footer grid">
+  <div class="footer-name"><p>1mb-hq</p><a href="https://github.com/onembyte/1mb-hq/blob/master/LICENSE.md">MIT License</a></div>
+  <ul class="footer-links link-row">
+    <li><a href="https://github.com/onembyte/1mb-hq/releases">Releases</a></li>
+    <li><a href="https://github.com/onembyte/1mb-hq">Source</a></li>
+    <li><a href="https://github.com/onembyte/1mb-hq/issues">Issues</a></li>
+  </ul>
+  <p class="footer-note">This site sets no cookies, runs no scripts and loads nothing from elsewhere. GitHub Pages serves it.</p>
+</footer>
+</div>
+</body>
+</html>

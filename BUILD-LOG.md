@@ -137,3 +137,23 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   each (148 KB), and the 4-second shot shows Sessions. Where motion is reduced it stays on the Overview.
 - Decisions: D-011.
 - Next: the website (step 10), then the social card and the GIF, which are drawn from the site's card page.
+
+## 2026-12-14, steps 8, 10 and 11: the card and the GIF, the website, the launch kit
+
+- Ran: `internal/site/site_test.go` written first (every page's head, canonical address, Open Graph card, one H1 and
+  no skipped level, links and files that resolve, no script but the JSON-LD, the sitemap, the palette), then
+  `images_test.go` and `icon_test.go`, each seen failing; the builder, `site/` and the pages written by Codex
+  (gpt-6.1-sol, 261,566 tokens) in a throwaway worktree from a brief with the facts and the layout rules, reviewed
+  here; `bin/images`; `go test ./internal/site -update`; the Chrome harness at 1920, 1440, 390 and 320 pixels, dark
+  and light, and full-height screenshots; the metadata checker. The launch kit drafted by a second Codex session
+  (gpt-6.1-sol) from a brief with each target's rules as read today.
+- Evidence: 10 pages, a sitemap of 9, `.nojekyll`, `favicon.svg`; no sideways scroll at 390 or 320 on the home,
+  install, a guide and a comparison; nothing centred at 1440 or 1920. The first look put the install command in a
+  4-column cell, where the module path broke in two; it now sits under the headline on columns 1 to 8, on one line,
+  and scrolls inside its box on a phone. The card is 1280x640 (87 KB), the GIF six frames of three seconds at 1280
+  wide (263 KB). The metadata checker's only error was the missing icon, now the word `hq`; the 404 page has no
+  canonical or card on purpose (`noindex`). Rules read for Show HN, Product Hunt, DEV and the GitHub lists; Reddit and
+  Terminal Trove refuse automated reads, so those drafts say so. Not verified: keyboard focus order and 200% zoom
+  were not run; the site is not live, so nothing was checked on its address.
+- Decisions: D-010, D-011, D-013.
+- Next: the gates, steps 12 to 15.

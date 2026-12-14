@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>1mb-hq and Herdr: what each one does</title>
+<meta name="description" content="Compare 1mb-hq&#39;s local project board with Herdr&#39;s persistent agent terminals: plans, approvals, sessions, git state, usage limits and remote machines.">
+<link rel="canonical" href="https://onembyte.github.io/1mb-hq/compare/herdr/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="1mb-hq">
+<meta property="og:title" content="1mb-hq and Herdr: what each one does">
+<meta property="og:description" content="Compare 1mb-hq&#39;s local project board with Herdr&#39;s persistent agent terminals: plans, approvals, sessions, git state, usage limits and remote machines.">
+<meta property="og:url" content="https://onembyte.github.io/1mb-hq/compare/herdr/">
+<meta property="og:image" content="https://onembyte.github.io/1mb-hq/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="1mb-hq, a terminal dashboard for Claude Code and Codex, beside its overview of waiting steps and sessions">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="stylesheet" href="../../style.css">
+
+</head>
+<body>
+<div class="frame">
+<header class="site-header grid">
+  <a class="wordmark" href="../.././">1mb-hq</a>
+  <p class="descriptor muted">A terminal dashboard for Claude Code and Codex</p>
+  <nav class="site-nav" aria-label="Main navigation">
+    <ul class="link-row">
+      <li><a href="../../install/">Install</a></li>
+      <li><a href="../../guides/claude-code/">Guides</a></li>
+      <li><a href="../../privacy/">Privacy</a></li>
+      <li><a href="../../compare/herdr/" aria-current="page">Compare</a></li>
+      <li><a href="https://github.com/onembyte/1mb-hq">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+<div class="document grid">
+<article class="article">
+  <header>
+    <p class="label">Compare / Herdr</p>
+    <h1>1mb-hq and Herdr: what each one does</h1>
+    <p><a href="https://herdr.dev">Herdr</a> calls itself "the runtime your coding agents live on". It owns the terminals of the agents you run in it. 1mb-hq reads the files your agents and plans already write.</p>
+    <p>The two tools answer different questions: where your agents run, and what needs your attention across projects.</p>
+  </header>
+  <section class="wide">
+    <h2>What each tool covers</h2>
+    <div class="table-scroll" role="region" aria-label="1mb-hq and Herdr comparison" tabindex="0">
+      <table class="comparison"><thead><tr><th scope="col">Question</th><th scope="col">1mb-hq v0.1.0</th><th scope="col">Herdr v0.9.5</th></tr></thead><tbody>
+        <tr><th scope="row">What it is</th><td>A terminal board that reads project and agent files; one binary.</td><td>A runtime with persistent agent terminals; one Rust binary.</td></tr>
+        <tr><th scope="row">Runs your agents</th><td>Starts no agent and owns no terminal.</td><td>Owns the terminals of agents you run in it, without wrapping the agents.</td></tr>
+        <tr><th scope="row">Keeps sessions alive after you close it</th><td>No. It only reads the agents' files.</td><td>A background server keeps agents running after the client closes or SSH disconnects. After a restart it restores the layout and can resume supported agent sessions.</td></tr>
+        <tr><th scope="row">Needs tmux</th><td>No.</td><td>Not verified. It documents tmux-style prefix keys and mouse controls.</td></tr>
+        <tr><th scope="row">Agents covered</th><td>Claude Code and Codex.</td><td>Claude Code, Codex, Cursor, OpenCode, Grok and others.</td></tr>
+        <tr><th scope="row">Session state</th><td>Claude Code: waiting on you, working, looping or idle. Codex: open threads, model and state; no recorded approvals.</td><td>Every pane is marked working, blocked or idle. It says when an agent stops and needs an answer.</td></tr>
+        <tr><th scope="row">Plans and approvals across projects</th><td>Shows plans' <code>(ask)</code> steps across projects and appends your answer to <code>DECISIONS.md</code>.</td><td>Not verified.</td></tr>
+        <tr><th scope="row">Git state per project</th><td>Uncommitted and unpushed work, from git.</td><td>Not verified.</td></tr>
+        <tr><th scope="row">Usage limits</th><td>Claude Code and Codex limit windows with reset times.</td><td>Not verified.</td></tr>
+        <tr><th scope="row">Remote machines</th><td>Default: this computer's files. An optional <code>-url</code> reads a board server you name.</td><td>Several machines in one window over SSH.</td></tr>
+        <tr><th scope="row">Network</th><td>No port and nothing sent by default. Server mode reads HTTP and sends answers to that server.</td><td>A background server and socket API; remote machines over SSH.</td></tr>
+        <tr><th scope="row">Platforms</th><td>macOS and Linux builds; run on macOS so far.</td><td>A Windows PowerShell install is documented. Other platforms: Not verified.</td></tr>
+        <tr><th scope="row">Language and licence</th><td>Go; MIT.</td><td>Rust; Apache-2.0.</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+  <section>
+    <h2>When the other tool is the better fit</h2>
+    <p>Use Herdr when you want the tool to own your agents' terminals, keep them running through a disconnect, or put several machines in one window. Its CLI and socket API let agents spawn panes and prompt each other. It also supports plugins.</p>
+    <p>Use 1mb-hq when you want to read plans, waiting steps, git state and both tools' limits across your existing projects, without starting agents or hosting their terminals.</p>
+  </section>
+  <section>
+    <h2>Using both</h2>
+    <p>1mb-hq reads Claude Code's and Codex's own files, so sessions started inside Herdr should still show on the board. This has not been tested.</p>
+    <p>The jump to a session's tab works only for the macOS Terminal app.</p>
+  </section>
+  <p class="sources">Checked on 2026-12-14 against <a href="https://github.com/herdrdev/herdr/blob/v0.9.5/README.md">Herdr's README at version v0.9.5</a>, and 1mb-hq v0.1.0.</p>
+</article>
+<aside aria-label="Related comparisons">
+  <h2>Compare</h2>
+  <ul><li><a href="../../compare/herdr/" aria-current="page">1mb-hq and Herdr</a></li><li><a href="../../compare/agent-deck/">1mb-hq and Agent Deck</a></li></ul>
+  <p>"Not verified" marks a feature this comparison has not confirmed.</p>
+  <p><a href="https://github.com/herdrdev/herdr">Herdr source</a></p>
+</aside>
+</div>
+</main>
+<footer class="site-footer grid">
+  <div class="footer-name"><p>1mb-hq</p><a href="https://github.com/onembyte/1mb-hq/blob/master/LICENSE.md">MIT License</a></div>
+  <ul class="footer-links link-row">
+    <li><a href="https://github.com/onembyte/1mb-hq/releases">Releases</a></li>
+    <li><a href="https://github.com/onembyte/1mb-hq">Source</a></li>
+    <li><a href="https://github.com/onembyte/1mb-hq/issues">Issues</a></li>
+  </ul>
+  <p class="footer-note">This site sets no cookies, runs no scripts and loads nothing from elsewhere. GitHub Pages serves it.</p>
+</footer>
+</div>
+</body>
+</html>

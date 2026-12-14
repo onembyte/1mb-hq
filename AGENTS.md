@@ -24,6 +24,7 @@ socket, and HTTP goes through a fake transport.
 - `internal/terminal`: brings a session's Terminal tab to the front; it never types into a session.
 - `internal/ui`: presentation, the Bubble Tea model and the Lip Gloss styles.
 - `internal/shot`: draws a frame as SVG for the README's pictures.
+- `internal/site`: draws the website in `docs/` from `site/`; `go test ./internal/site -update` rebuilds it.
 - `cmd/hq` wires them; `cmd/release` and `internal/release` build the release archives.
 
 ## Rules

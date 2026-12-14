@@ -1,0 +1,48 @@
+{{define "title"}}Watch Claude Code sessions from the terminal{{end}}
+{{define "description"}}Watch Claude Code sessions by project in 1mb-hq, jump to a session's Terminal tab, save limit readings, and mark plan steps that need your answer.{{end}}
+{{define "main"}}
+<div class="document grid">
+<article class="article">
+  <header><p class="label">Guide / Claude Code</p><h1>Watch Claude Code sessions from the terminal</h1><p>See the sessions running across your projects, the tool in use and the steps that wait on you.</p></header>
+  <section>
+    <h2>What you see</h2>
+    <p>Live sessions are grouped by project, with the folder, state, model, host and the steps that wait on you. The Agents view lists the runs of the last seven days.</p>
+    <p>A session's state is, in order of priority: waiting on you, working (with the tool in use), looping on a schedule, or idle.</p>
+  </section>
+  <figure class="screen">
+    <img src="{{.Root}}screens/sessions.svg" width="1464" height="780" alt="The Sessions view: live sessions by project, and one session's details">
+    <figcaption class="caption">The Sessions view, drawn from made-up projects by the board's tests.</figcaption>
+  </figure>
+  <section>
+    <h2>Jump to a session</h2>
+    <p>In Sessions, <kbd>enter</kbd> moves to the selected session's questions. <kbd>enter</kbd> on a plan step opens it in Waiting on you. <kbd>enter</kbd> on a chat question shows its quote and brings the session's Terminal tab to the front, so you answer it there.</p>
+    <p>A background session opens in a new Terminal window with <code>claude attach</code>. A session on another computer, or outside the macOS Terminal app, is named instead. The board never types into a session.</p>
+  </section>
+  <section>
+    <h2>See your limits</h2>
+    <p>Claude Code hands its status line the account's limit readings and keeps them nowhere else. The repo's <a href="https://github.com/onembyte/1mb-hq/blob/master/statusline/save-rate-limits.py"><code>statusline/save-rate-limits.py</code></a> saves the five-hour and seven-day windows to <code>~/.claude/rate-limits.json</code>.</p>
+    <p>It passes the same input on to your own status line, which shows as before. In <code>~/.claude/settings.json</code>:</p>
+    <pre><code>"statusLine": {"type": "command", "command": "python3 /path/to/save-rate-limits.py -- ~/.claude/statusline.sh"}</code></pre>
+    <p>It needs Python 3.9 or newer, and it never fails or blanks your status line.</p>
+  </section>
+  <figure class="screen">
+    <img src="{{.Root}}screens/usage.svg" width="1464" height="780" loading="lazy" alt="The Usage view: limit windows, tokens per day and per project">
+    <figcaption class="caption">Both tools' limit windows and token counts, from the board's test data.</figcaption>
+  </figure>
+  <section>
+    <h2>Another config folder</h2>
+    <p>Set <code>CLAUDE_CONFIG_DIR</code> and the board reads there instead of <code>~/.claude</code>.</p>
+  </section>
+  <section>
+    <h2>Gates for Claude Code</h2>
+    <p>Copy <code>skill/methodical/</code> from the repo to <code>~/.claude/skills/methodical/</code>. Then a plan's <code>(ask)</code> steps wait on you on the board.</p>
+    <p><a href="{{.Root}}guides/answering-a-step/">How to mark and answer a waiting step</a></p>
+  </section>
+</article>
+<aside aria-label="Guide navigation and files">
+  {{template "guide-links" .}}
+  <h2>Files it reads</h2>
+  <ul><li><code>~/.claude/sessions/*.json</code></li><li><code>~/.claude/projects/</code></li></ul>
+</aside>
+</div>
+{{end}}

@@ -1,0 +1,14 @@
+{{define "title"}}Page not found: 1mb-hq{{end}}
+{{define "description"}}This address does not lead to a 1mb-hq page. Return to the terminal board's home page, read the install guide, or find the source on GitHub.{{end}}
+{{define "main"}}
+<div class="document grid">
+<article class="article">
+  <header><p class="label">Page not found</p><h1>This page is not here</h1><p>The address may have changed. The home page and install guide can get you back to the board.</p></header>
+  <section><h2>Find your way back</h2><ul>
+    <li><a href="{{.Root}}">1mb-hq home</a></li>
+    <li><a href="{{.Root}}install/">Install 1mb-hq</a></li>
+    <li><a href="https://github.com/onembyte/1mb-hq">The GitHub repository</a></li>
+  </ul></section>
+</article>
+</div>
+{{end}}

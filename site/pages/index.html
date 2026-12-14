@@ -1,0 +1,99 @@
+{{define "title"}}1mb-hq: a terminal dashboard for Claude Code and Codex{{end}}
+{{define "description"}}A local terminal dashboard for waiting plan steps, Claude Code and Codex sessions, progress, git work and usage limits across your projects.{{end}}
+{{define "head"}}<script type="application/ld+json">{{.StructuredData}}</script>{{end}}
+{{define "main"}}
+<section class="hero grid" aria-label="Introducing 1mb-hq">
+  <h1>A terminal dashboard for Claude Code and Codex</h1>
+  <div class="hero-copy">
+    <p>It shows the steps that wait on your yes, the Claude Code and Codex sessions running now, each plan's progress, the work not yet committed or pushed, and your usage limits, across every project. It reads files already on your computer and sends nothing anywhere.</p>
+    <pre class="install-command"><code>go install github.com/onembyte/1mb-hq/cmd/hq@latest
+hq -roots ~/code</code></pre>
+    <ul class="link-row">
+      <li><a href="{{.Root}}install/">Other ways to install</a></li>
+      <li><a href="{{.Root}}privacy/">What it reads</a></li>
+    </ul>
+  </div>
+  <figure class="screen">
+    <img src="{{.Root}}screens/tour.svg" width="1464" height="780" alt="The board in turn: the Overview, live sessions, open tasks, the bar that confirms an approval, the usage limits and the projects">
+    <figcaption class="caption">The board's own frames, drawn by its tests from made-up projects. The tour holds still where motion is reduced.</figcaption>
+  </figure>
+</section>
+<section class="home-section grid" aria-label="From a plan to a decision">
+  <header class="section-heading">
+    <p class="label">From a plan to a decision</p>
+    <h2>An answer lands in the project's own files</h2>
+  </header>
+  <div class="mechanism">
+    <p class="number">1</p>
+    <h3>The plan marks a gate</h3>
+    <p>An agent working with the methodical skill keeps its plan in <code>PLAN.md</code> and marks a step that needs a person with <code>(ask)</code>.</p>
+    <pre><code>| # | Step | Done when | Status |
+|---|---|---|---|
+| 3 | Deploy to the staging box **(ask)** | the box serves /health | todo |</code></pre>
+  </div>
+  <div class="mechanism">
+    <p class="number">2</p>
+    <h3>The board asks you</h3>
+    <p>When the agent reaches it, the step waits on you on the board. Press <kbd>a</kbd>, choose Approve, and the bar says what it will write.</p>
+    <pre class="wait"><code>Approve 3 in tools/notes?  y yes   n no   adds D-004 to DECISIONS.md</code></pre>
+  </div>
+  <div class="mechanism">
+    <p class="number">3</p>
+    <h3>The agent reads the answer</h3>
+    <p>The board appends the next numbered decision. The skill tells the agent to look there before it crosses the step.</p>
+    <pre><code>{{.Entry}}</code></pre>
+  </div>
+  <div class="section-note">
+    <p>That is the board's only write. It never rewrites the file, and writes nothing if the step no longer waits.</p>
+    <a href="{{.Root}}guides/answering-a-step/">How answering works</a>
+  </div>
+</section>
+<section class="home-section grid" aria-label="What it shows">
+  <header class="section-heading">
+    <p class="label">What it shows</p>
+    <h2>One screen across your projects</h2>
+  </header>
+  <div class="features">
+    <div class="feature"><h3>Waiting on you</h3><p>Steps marked <code>(ask)</code> that an agent has reached, in every project.</p></div>
+    <div class="feature"><h3>Sessions</h3><p>Live Claude Code sessions and open Codex threads, grouped by project, with state, model and the tool in use.</p></div>
+    <div class="feature"><h3>Plans</h3><p>Each active plan's progress and next step.</p></div>
+    <div class="feature"><h3>Unsaved work</h3><p>Projects with uncommitted or unpushed changes, from git.</p></div>
+    <div class="feature"><h3>Usage</h3><p>Both tools' limit windows with their reset times, and tokens per day and per project.</p></div>
+  </div>
+</section>
+<section class="home-section grid" aria-label="What it touches">
+  <header class="section-heading">
+    <p class="label">What it touches</p>
+    <h2>Local, and read-only but for one file</h2>
+  </header>
+  <div class="half">
+    <h3>What it reads</h3>
+    <ul>
+      <li>Each project's <code>PLAN.md</code>, <code>project.yaml</code>, <code>DECISIONS.md</code> and git state.</li>
+      <li>Claude Code's <code>~/.claude</code> and Codex's <code>~/.codex</code>.</li>
+    </ul>
+    <a href="{{.Root}}privacy/">The privacy page</a>
+  </div>
+  <div class="half">
+    <h3>What it never does</h3>
+    <ul>
+      <li>Opens no port, keeps no data of its own and sends nothing.</li>
+      <li>Never shows your prompts, replies or tool output.</li>
+      <li>Never types into a session.</li>
+    </ul>
+  </div>
+</section>
+<section class="home-section grid" aria-label="Where it fits">
+  <header class="section-heading">
+    <p class="label">Where it fits</p>
+    <h2>Not a multiplexer, not an agent</h2>
+  </header>
+  <div class="full">
+    <p>1mb-hq does not start, run or host agents and needs no tmux. Tools such as Herdr and Agent Deck run your agents' terminals; 1mb-hq reads what the agents and plans already write.</p>
+    <ul class="link-row">
+      <li><a href="{{.Root}}compare/herdr/">1mb-hq and Herdr</a></li>
+      <li><a href="{{.Root}}compare/agent-deck/">1mb-hq and Agent Deck</a></li>
+    </ul>
+  </div>
+</section>
+{{end}}

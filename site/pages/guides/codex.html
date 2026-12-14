@@ -1,0 +1,40 @@
+{{define "title"}}Watch Codex threads and limits from the terminal{{end}}
+{{define "description"}}See open Codex threads, recent runs and limit windows beside Claude Code in 1mb-hq, and learn which records the board reads and skips.{{end}}
+{{define "main"}}
+<div class="document grid">
+<article class="article">
+  <header><p class="label">Guide / Codex</p><h1>Watch Codex threads and limits from the terminal</h1><p>Codex's own files supply thread names, models, state and limit windows. There is nothing to configure for usage limits.</p></header>
+  <section>
+    <h2>What you see</h2>
+    <p>Open Codex threads sit beside Claude Code's sessions, grouped by project, with the thread's name, model and state. Agents shows the runs of the last seven days, including headless <code>codex exec</code> runs.</p>
+  </section>
+  <section>
+    <h2>Which threads are open</h2>
+    <p>The board runs <code>lsof</code> on <code>~/.codex/thread-writer-locks</code> to see which threads a running process holds. Without <code>lsof</code>, a thread that moved in the last five minutes counts as open.</p>
+  </section>
+  <section>
+    <h2>Limits with no setup</h2>
+    <p>Codex writes its own limit readings into its records: the five-hour and weekly windows, each with the share used and the reset time. The Usage view shows the newest. Nothing to configure.</p>
+  </section>
+  <section>
+    <h2>What it does not show</h2>
+    <p>Codex does not record approvals in its rollouts, so a Codex thread is never shown as waiting on you. The steps that wait on you come from the plans.</p>
+    <p>A thread's instructions, prompts, replies, tool input and output and error text are skipped as the files are read.</p>
+  </section>
+  <section>
+    <h2>Another Codex home</h2>
+    <p>Set <code>CODEX_HOME</code> and the board reads there instead of <code>~/.codex</code>.</p>
+  </section>
+  <section>
+    <h2>Gates for Codex</h2>
+    <p>Copy <code>skill/methodical/</code> from the repo to <code>~/.codex/skills/methodical/</code>. It carries <code>agents/openai.yaml</code> for Codex.</p>
+    <p><a href="{{.Root}}guides/answering-a-step/">How to mark and answer a waiting step</a></p>
+  </section>
+</article>
+<aside aria-label="Guide navigation and files">
+  {{template "guide-links" .}}
+  <h2>Files it reads</h2>
+  <ul><li><code>~/.codex/sessions/</code></li><li><code>~/.codex/session_index.jsonl</code></li><li><code>~/.codex/thread-writer-locks</code></li></ul>
+</aside>
+</div>
+{{end}}

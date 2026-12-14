@@ -8,9 +8,10 @@ the agent finds your answer in the project's own files.
 It reads files that are already on your computer. There is no account, no server and no port, and it sends nothing
 anywhere.
 
-![The overview: steps waiting on you, sessions running now, unsaved work and plans in progress](docs/screens/overview.svg)
+![The board in turn: the overview of steps waiting on you, live sessions, open tasks, the bar that confirms an approval, the usage limits and the projects](docs/screens/tour.svg)
 
-Every picture here is drawn by the board's own tests, from made-up projects.
+Every picture here is drawn by the board's own tests, from made-up projects. The website,
+<https://onembyte.github.io/1mb-hq/>, has the guides.
 
 ## Install
 
@@ -197,6 +198,8 @@ question can bring its tab forward.
 `bin/hq` runs the board from a clone and rebuilds it when the code has changed; link it into your `PATH` to run `hq`
 from any folder. The pictures in this README are drawn by a test; after changing a view, redraw them with
 `go test ./internal/ui -run TestScreens -update`.
+The website in `docs/` is drawn from `site/` the same way: `go test ./internal/site -update`. `bin/images` then
+draws the link card and the GIF from those, with headless Chrome and ffmpeg.
 
 `go run ./cmd/release -version v0.1.0` builds the release archives for macOS and Linux into `dist/v0.1.0`, with
 `SHA256SUMS`, from a committed tree. Each archive holds `hq`, the README, the licence and the notices of everything
