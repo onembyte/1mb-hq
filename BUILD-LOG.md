@@ -195,3 +195,5 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   its styles, and the tour had moved to the Sessions view, alone. The online audit reports nothing; the trust list
   hashes as before. The maintainer's portfolio shows the site as its third live tile.
 - Left: the GitHub Pages copy at the old address still serves, its pages pointing to the new host.
+- Then, on the maintainer's yes: GitHub Pages turned off (`gh api -X DELETE repos/onembyte/1mb-hq/pages`); the old
+  address answers 404 and the Cloudflare site 200. `docs/.nojekyll`, which only GitHub Pages read, is now unused.
