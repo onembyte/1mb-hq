@@ -93,3 +93,17 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   for word. pkg.go.dev and GitHub read it again only after the push (step 12).
 - Decisions: D-008.
 - Next: step 7, the README.
+
+## 2026-12-14, step 7: A README a stranger understands at a glance
+
+- Ran: `TestTheDocsNameOnlyRealFlags`, `TestTheReadmeNamesEveryFlag` and `TestFlagPatterns` written first; a fake
+  `hq -colour` and `-bogus` added to a copy of the README made the first fail ("hq has no -colour", "-bogus is not a
+  flag of hq or of the release command"); then the README's opening rewritten; `go test ./...` with the maintainer's
+  private words; `gofmt -l`; `git diff --check`.
+- Evidence: every package passes. The first screen now says what the board is and that it is local, shows the
+  Overview, then Install (Go, or a release archive with its sums), Why use it, and what it is not. The claims were
+  checked in the code: the jump uses macOS Terminal (`internal/terminal`), `git` and `lsof` are the only commands it
+  calls (`internal/gitstate`, `cmd/hq/local.go`), and the skill tells the agent to look in `DECISIONS.md` before a
+  gate. The README no longer says the board runs on Linux, only that the Linux builds have not been run there yet.
+- Decisions: none.
+- Next: step 8, the tour, card and GIF.

@@ -48,7 +48,7 @@ Mark gates **(ask)**; use `todo`, `doing`, `done YYYY-MM-DD`, `blocked: reason` 
 | 4 | Release v0.1.0 **(ask)** | the tag, and a GitHub release with the archives and `SHA256SUMS` | done 2026-12-13 |
 | 5 | A baseline of how people find and install the board | the maintainer's private report holds the release checks, the metadata, the search results and the traffic, dated | done 2026-12-14 |
 | 6 | The licence reads as MIT | `TestLicences` holds `LICENSE.md` to the MIT text alone and the README to the skill's terms (D-008) | done 2026-12-14 |
-| 7 | A README a stranger understands at a glance | the first screen says what the board is, shows it, and gives the install commands and what it reads; a test checks that every flag the README names is one `hq` has | todo |
+| 7 | A README a stranger understands at a glance | the first screen says what the board is, shows it, and gives the install commands and what it reads; a test checks that every flag the README names is one `hq` has | done 2026-12-14 |
 | 8 | A tour, a social card and a GIF | `TestScreens` also draws `docs/screens/tour.svg`; `bin/images` draws the 1280x640 card and the GIF from the board's pictures (D-011) | todo |
 | 9 | A Homebrew cask from the release's own sums | `go run ./cmd/release -cask v0.1.0` prints a cask whose sums are the release's; on macOS arm64 a local copy of the tap passes `brew audit`, installs it, runs `hq -version` and uninstalls it, leaving Homebrew's trust list as it was (D-009) | todo |
 | 10 | The website, in `docs/` | `TestSite` checks every page's links, canonical address, sitemap entry and images; screenshots at 1920, 1440 and 390 pixels looked at (D-010) | todo |

@@ -1,10 +1,55 @@
-# 1mb-hq
+# 1mb-hq: a terminal dashboard for Claude Code and Codex
 
-A terminal board for the coding agents and projects on your computer. It shows the steps that wait on you, the
-Claude Code and Codex sessions running now, how far each project's plan has got, and how much of your limits you
-have used. You can answer a waiting step from the board, and the agent finds your answer in the project's own files.
+A local-first terminal dashboard for your coding agents and projects. In one place it shows the steps that wait on
+your yes, the Claude Code and Codex sessions running now, how far each project's plan has got, the work not yet
+committed or pushed, and how much of your usage limits you have used. You answer a waiting step from the board, and
+the agent finds your answer in the project's own files.
+
+It reads files that are already on your computer. There is no account, no server and no port, and it sends nothing
+anywhere.
 
 ![The overview: steps waiting on you, sessions running now, unsaved work and plans in progress](docs/screens/overview.svg)
+
+Every picture here is drawn by the board's own tests, from made-up projects.
+
+## Install
+
+With Go 1.26 or later, on macOS or Linux:
+
+    go install github.com/onembyte/1mb-hq/cmd/hq@latest
+
+Go puts `hq` in its bin folder, `$(go env GOPATH)/bin`; add that folder to your `PATH` if it is not there.
+
+Or download the archive for your system from the [latest release](https://github.com/onembyte/1mb-hq/releases/latest)
+(macOS and Linux, arm64 and amd64), check it against `SHA256SUMS`, and put `hq` in a folder on your `PATH`:
+
+    shasum -a 256 -c SHA256SUMS --ignore-missing
+    tar -xzf 1mb-hq_0.1.0_darwin_arm64.tar.gz
+
+The macOS binaries are signed and notarized by Apple, so they run without a warning. The board has been run on
+macOS; the Linux builds come from the same command and tests but have not been run on Linux yet.
+
+Then start it in the folder that holds your projects:
+
+    hq
+
+The board also calls `git`, for each project's uncommitted and unpushed work, and `lsof`, to see which Codex threads
+are open. Without them it still runs and leaves those facts out.
+
+## Why use it
+
+- **What waits on you, across every project.** A plan marks a step that needs a person with `(ask)`; when the agent
+  reaches it, the board lists it under Waiting on you, beside the sessions, the plans, the unsaved work and the limits.
+- **Answer it from the board.** Approve, disapprove or write an answer. The board adds it to the project's
+  `DECISIONS.md` as the next numbered decision, where the agent looks before it crosses the step.
+- **Claude Code and Codex side by side.** Live sessions grouped by project, with state, model and tokens, and both
+  tools' limit windows with their reset times.
+- **Local and read-only.** It reads your projects and the agents' own records, and writes only the answer you confirm.
+  Your prompts, the replies and the tools' input and output never reach the screen.
+- **Nothing else to run.** One binary: no tmux, no particular terminal, no background service.
+
+It is not a terminal multiplexer and not an agent: it never starts an agent or types into a session. `enter` on a
+session's question brings that session's Terminal tab to the front on macOS, and you answer there.
 
 The repo has two parts:
 
@@ -12,26 +57,7 @@ The repo has two parts:
 - **The methodical skill**, in `skill/methodical/`. It teaches an agent to keep each project's plan, decisions and
   log on disk, in the files the board reads.
 
-Every picture here comes from made-up projects, drawn by the board's own tests.
-
-## Install
-
-You need Go 1.26 or later. The board runs on macOS and Linux.
-
-    go install github.com/onembyte/1mb-hq/cmd/hq@latest
-
-This puts `hq` in Go's bin folder (`$(go env GOPATH)/bin`); add that folder to your `PATH` if it is not there.
-Or download the archive for your system from the Releases page, check it against `SHA256SUMS`, and put `hq` on
-your `PATH`. The macOS binaries are signed and notarized by Apple, so they open without a warning.
-
-The board also calls `git`, for each project's uncommitted and unpushed work, and `lsof`, to see which Codex threads
-are open. Without them it still runs and leaves those facts out.
-
 ## First run
-
-Open a terminal in the folder that holds your projects and run:
-
-    hq
 
 A project is a folder with a `PLAN.md` or a `project.yaml`. The board finds one in the folder you start in, in any
 folder straight inside it (`~/code/shop`), or one level further down by category (`~/code/web/shop`). To look
