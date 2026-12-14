@@ -44,3 +44,16 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
 - Decisions: none.
 - Next: step 3, signed and notarized macOS archives.
 
+## 2026-12-13, step 3: Signed and notarized macOS archives
+
+- Ran: `go run ./cmd/release -sign` (tests first, with stand-ins for `codesign` and `notarytool`), then a trial
+  release `v0.1.0-rc.3` with the maintainer's Developer ID Application identity and notary profile.
+- Evidence: Apple's notary service answered "Accepted" in 103 seconds. Both macOS binaries carry the Developer ID
+  signature, the hardened runtime, a secure timestamp and the identifier `io.github.onembyte.1mb-hq`, and
+  `codesign --check-notarization` finds Apple's ticket online. A copy marked as downloaded by a browser ran with no
+  warning, and `spctl` called it a notarized Developer ID binary. The Linux binaries are unsigned. `SHA256SUMS`
+  checks. The signature is the only place the binaries name the maintainer and the team; the licence names the
+  maintainer.
+- Decisions: none.
+- Next: step 4, the v0.1.0 release.
+
