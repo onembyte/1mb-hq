@@ -1,12 +1,15 @@
 // Package shot draws a terminal frame as an SVG image, for the README's screenshots. It reads the board's own
 // frames: 24-bit colour codes (38;2 and 48;2), bold and resets; any other escape code is skipped. Each character is
 // one cell of a fixed grid, and each word is stretched to its cells, so the boxes line up in any monospace font.
+// Tour draws an animated SVG of several frames for the README and the website; where motion is reduced or the
+// viewer does not animate, the first frame stays.
 package shot
 
 import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 	"unicode/utf8"
 )
 
@@ -100,6 +103,52 @@ func escape(s string) string {
 
 // SVG draws the frame; lines are separated by newlines.
 func SVG(frame string, style Style) string {
+	width, height, body := draw(frame, style)
+	return startSVG(width, height, style) + body + "</svg>\n"
+}
+
+// Tour draws each frame in turn, holding it for hold before showing the next.
+func Tour(frames []string, style Style, hold time.Duration) string {
+	if len(frames) == 0 {
+		return ""
+	}
+	width, height := 0, 0
+	bodies := make([]string, len(frames))
+	for i, frame := range frames {
+		w, h, body := draw(frame, style)
+		width, height = max(width, w), max(height, h)
+		bodies[i] = body
+	}
+	seconds := func(d time.Duration) string {
+		return strconv.FormatFloat(d.Seconds(), 'f', -1, 64) + "s"
+	}
+	share := strings.TrimRight(strings.TrimRight(strconv.FormatFloat(100/float64(len(frames)), 'f', 3, 64), "0"), ".")
+	var b strings.Builder
+	b.WriteString(startSVG(width, height, style))
+	b.WriteString("<style>\n.f{visibility:hidden}\n.f0{visibility:visible}\n")
+	fmt.Fprintf(&b, "@keyframes tour{0%%{visibility:visible}%s%%{visibility:hidden}100%%{visibility:hidden}}\n", share)
+	fmt.Fprintf(&b, "@media (prefers-reduced-motion:no-preference){.f{animation:tour %s step-end infinite}",
+		seconds(time.Duration(len(frames))*hold))
+	for i := range frames {
+		fmt.Fprintf(&b, ".f%d{animation-delay:%s}", i, seconds(time.Duration(i-len(frames))*hold))
+	}
+	b.WriteString("}\n</style>\n")
+	for i, body := range bodies {
+		fmt.Fprintf(&b, "<g class=\"f f%d\">\n%s</g>\n", i, body)
+	}
+	b.WriteString("</svg>\n")
+	return b.String()
+}
+
+// startSVG opens the image and draws its full-size background.
+func startSVG(width, height int, style Style) string {
+	return fmt.Sprintf("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\" "+
+		"font-family=\"%s\" font-size=\"15\" xml:space=\"preserve\">\n<rect width=\"%d\" height=\"%d\" fill=\"%s\"/>\n",
+		width, height, width, height, font, width, height, style.Background)
+}
+
+// draw returns the frame's pixel size and drawing, with background colours before text.
+func draw(frame string, style Style) (width, height int, body string) {
 	var lines [][]cell
 	var p pen
 	cols := 0
@@ -108,7 +157,7 @@ func SVG(frame string, style Style) string {
 		cols = max(cols, len(cells))
 		lines = append(lines, cells)
 	}
-	width, height := 2*margin+cols*cellW, 2*margin+len(lines)*cellH
+	width, height = 2*margin+cols*cellW, 2*margin+len(lines)*cellH
 	var rects, texts strings.Builder
 	for row, cells := range lines {
 		top := margin + row*cellH
@@ -149,7 +198,5 @@ func SVG(frame string, style Style) string {
 			i = j
 		}
 	}
-	return fmt.Sprintf("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\" "+
-		"font-family=\"%s\" font-size=\"15\" xml:space=\"preserve\">\n<rect width=\"%d\" height=\"%d\" fill=\"%s\"/>\n%s%s</svg>\n",
-		width, height, width, height, font, width, height, style.Background, rects.String(), texts.String())
+	return width, height, rects.String() + texts.String()
 }

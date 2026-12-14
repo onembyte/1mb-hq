@@ -125,3 +125,15 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   SHA-256 is the same as before (`05f6ab72…`), the test tap is gone and `bin/hq` with it. Linux installs are not run.
 - Decisions: D-009, D-012.
 - Next: step 8, the tour, card and GIF.
+
+## 2026-12-14, step 8, first part: the tour
+
+- Ran: `internal/shot/tour_test.go` written first and seen failing (undefined `Tour`); `Tour` written by Codex
+  (gpt-6.1-sol) with the cask, reviewed here; `TestScreens` then asked for `docs/screens/tour.svg` and failed
+  ("tour.svg is out of date") until `go test ./internal/ui -run TestScreens -update`; headless Chrome screenshots of
+  the tour at 0.5, 4 and 10 seconds of virtual time.
+- Evidence: the six existing pictures are byte for byte the same after the refactor (`git status` shows only
+  `tour.svg` new); the tour holds Overview, Sessions, Tasks, the confirmation bar, Usage and Projects, three seconds
+  each (148 KB), and the 4-second shot shows Sessions. Where motion is reduced it stays on the Overview.
+- Decisions: D-011.
+- Next: the website (step 10), then the social card and the GIF, which are drawn from the site's card page.

@@ -155,6 +155,8 @@ func TestScreens(t *testing.T) {
 		return m
 	}
 	style := shot.Style{Background: "#1a1724", Foreground: violet["text"]}
+	pictures := map[string]string{}
+	frames := map[string]string{}
 	for _, s := range []struct {
 		name string
 		keys []string
@@ -166,19 +168,28 @@ func TestScreens(t *testing.T) {
 		{"projects", []string{"left", "left"}},
 		{"confirm", []string{"a", "enter", "enter"}},
 	} {
-		svg := shot.SVG(keys(start, s.keys...).View().Content, style)
-		name := filepath.Join("..", "..", "docs", "screens", s.name+".svg")
+		frames[s.name] = keys(start, s.keys...).View().Content
+		pictures[s.name] = shot.SVG(frames[s.name], style)
+	}
+	// The tour: the views in the order a first look takes them, three seconds each.
+	var tour []string
+	for _, name := range []string{"overview", "sessions", "tasks", "confirm", "usage", "projects"} {
+		tour = append(tour, frames[name])
+	}
+	pictures["tour"] = shot.Tour(tour, style, 3*time.Second)
+	for name, svg := range pictures {
+		file := filepath.Join("..", "..", "docs", "screens", name+".svg")
 		if *update {
-			if err := os.MkdirAll(filepath.Dir(name), 0o755); err != nil {
+			if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
 				t.Fatal(err)
 			}
-			if err := os.WriteFile(name, []byte(svg), 0o644); err != nil {
+			if err := os.WriteFile(file, []byte(svg), 0o644); err != nil {
 				t.Fatal(err)
 			}
 			continue
 		}
-		if saved, err := os.ReadFile(name); err != nil || string(saved) != svg {
-			t.Errorf("docs/screens/%s.svg is out of date: run go test ./internal/ui -run TestScreens -update", s.name)
+		if saved, err := os.ReadFile(file); err != nil || string(saved) != svg {
+			t.Errorf("docs/screens/%s.svg is out of date: run go test ./internal/ui -run TestScreens -update", name)
 		}
 	}
 }
