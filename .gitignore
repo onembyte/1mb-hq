@@ -2,6 +2,8 @@
 .gocache/
 __pycache__/
 /dist/
+# Wrangler's local cache, from a deploy of the website.
+.wrangler/
 
 # Each person's own agent notes stay on their disk.
 CLAUDE.md
