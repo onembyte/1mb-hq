@@ -129,8 +129,11 @@ func Tour(frames []string, style Style, hold time.Duration) string {
 	fmt.Fprintf(&b, "@keyframes tour{0%%{visibility:visible}%s%%{visibility:hidden}100%%{visibility:hidden}}\n", share)
 	fmt.Fprintf(&b, "@media (prefers-reduced-motion:no-preference){.f{animation:tour %s step-end infinite}",
 		seconds(time.Duration(len(frames))*hold))
+	// Each frame starts a hundredth of its hold early, so the first instant, which a still rendering shows, falls inside
+	// the first frame's turn and not on the edge where the last one, its share rounded up, still shows too.
+	lead := hold / 100
 	for i := range frames {
-		fmt.Fprintf(&b, ".f%d{animation-delay:%s}", i, seconds(time.Duration(i-len(frames))*hold))
+		fmt.Fprintf(&b, ".f%d{animation-delay:%s}", i, seconds(time.Duration(i-len(frames))*hold-lead))
 	}
 	b.WriteString("}\n</style>\n")
 	for i, body := range bodies {

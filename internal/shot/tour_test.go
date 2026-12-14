@@ -50,7 +50,7 @@ func TestTourShowsEachFrameInTurn(t *testing.T) {
 		".f0{visibility:visible}\n" +
 		"@keyframes tour{0%{visibility:visible}33.333%{visibility:hidden}100%{visibility:hidden}}\n" +
 		"@media (prefers-reduced-motion:no-preference){.f{animation:tour 9s step-end infinite}" +
-		".f0{animation-delay:-9s}.f1{animation-delay:-6s}.f2{animation-delay:-3s}}\n" +
+		".f0{animation-delay:-9.03s}.f1{animation-delay:-6.03s}.f2{animation-delay:-3.03s}}\n" +
 		"</style>\n"
 	if !strings.Contains(got, style) {
 		t.Errorf("the style is not\n%s\nin\n%s", style, got)
@@ -71,9 +71,9 @@ func TestTourShareOfEachFrame(t *testing.T) {
 		total   string
 		lastDue string
 	}{
-		{2, 4 * time.Second, "50%", "8s", ".f1{animation-delay:-4s}"},
-		{4, 2500 * time.Millisecond, "25%", "10s", ".f3{animation-delay:-2.5s}"},
-		{7, 3 * time.Second, "14.286%", "21s", ".f6{animation-delay:-3s}"},
+		{2, 4 * time.Second, "50%", "8s", ".f1{animation-delay:-4.04s}"},
+		{4, 2500 * time.Millisecond, "25%", "10s", ".f3{animation-delay:-2.525s}"},
+		{7, 3 * time.Second, "14.286%", "21s", ".f6{animation-delay:-3.03s}"},
 	} {
 		frames := make([]string, c.frames)
 		for i := range frames {

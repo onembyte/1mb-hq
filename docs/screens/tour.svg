@@ -4,7 +4,7 @@
 .f{visibility:hidden}
 .f0{visibility:visible}
 @keyframes tour{0%{visibility:visible}16.667%{visibility:hidden}100%{visibility:hidden}}
-@media (prefers-reduced-motion:no-preference){.f{animation:tour 18s step-end infinite}.f0{animation-delay:-18s}.f1{animation-delay:-15s}.f2{animation-delay:-12s}.f3{animation-delay:-9s}.f4{animation-delay:-6s}.f5{animation-delay:-3s}}
+@media (prefers-reduced-motion:no-preference){.f{animation:tour 18s step-end infinite}.f0{animation-delay:-18.03s}.f1{animation-delay:-15.03s}.f2{animation-delay:-12.03s}.f3{animation-delay:-9.03s}.f4{animation-delay:-6.03s}.f5{animation-delay:-3.03s}}
 </style>
 <g class="f f0">
 <rect x="12" y="12" width="36" height="18" fill="#4a4263"/>

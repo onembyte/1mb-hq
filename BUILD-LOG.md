@@ -172,3 +172,13 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
 - Not done: GitHub now names the licence MIT, but pkg.go.dev still shows UNKNOWN; the social card is uploaded by the owner in the repo's settings (`docs/social-preview.png`); pkg.go.dev
   still reads v0.1.0's old licence file until a new tag.
 - Next: steps 14 and 15, each with the maintainer's yes.
+
+## 2026-12-14, a fix to the tour: one frame at its first instant
+
+- Ran: a screenshot of the home page for the maintainer's portfolio showed the overview and the projects view over
+  each other. `tour_timing_test.go`, which plays the tour's CSS, reproduced it (at the start frames 0 and 5 show,
+  for six frames) before the change.
+- Evidence: the share of each frame is rounded up (16.667% for six), so the last frame, exactly one share into its
+  cycle at the start, still showed there; browsers pass that point within microseconds, but a still rendering stops
+  on it. Every frame now starts a hundredth of its hold early; the test checks the start, the middle of every turn
+  and a millisecond either side of every change, for 2, 3, 6 and 7 frames.
