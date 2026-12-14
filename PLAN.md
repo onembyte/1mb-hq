@@ -10,6 +10,9 @@ reading only files already on your computer. It ships with the methodical skill,
 - A hosted or web version, accounts, or sending data anywhere.
 - Windows, for now.
 - Typing into an agent's session: the board brings the session's tab forward and you answer there.
+- Telemetry of any kind in `hq`, analytics on the website, paid promotion, and posting the same text to several
+  communities.
+- homebrew/core and awesome-go, until the project meets their bars (stars and age).
 
 ## Facts
 
@@ -22,6 +25,16 @@ Mark each fact V for verified, R for reported or U for unknown, and include its 
 - V: the first local read of a week of Claude Code and Codex records takes 15 to 20 seconds on a computer with many
   sessions; the projects show before it ends (measured 2026-12-05).
 - U: the board is built for Linux but has not been run there yet.
+- V: pkg.go.dev reads the licence as UNKNOWN and hides the documentation, and GitHub calls it "Other", because
+  `LICENSE.md` opens with a note on the repo's two parts before the MIT text (pkg.go.dev and `gh repo view`,
+  2026-12-14).
+- V: a Homebrew formula cannot be named `1mb-hq`: Homebrew turns the name into the class `1mbHq`, which Ruby
+  refuses. A cask's name can start with a digit, and Homebrew 7 casks install on Linux too (Homebrew 7.0.12 source,
+  2026-12-14).
+- V: homebrew/core has a formula called `hq` that installs its own `bin/hq` (`brew info hq`, 2026-12-14).
+- V: GitHub's repository search finds the board by its name only; it is absent for "claude code tui" and
+  "claude-code codex dashboard", since the description names neither tool and there are no topics
+  (`gh search repos`, 2026-12-14).
 
 ## Steps
 
@@ -33,6 +46,17 @@ Mark gates **(ask)**; use `todo`, `doing`, `done YYYY-MM-DD`, `blocked: reason` 
 | 2 | A review before the first release | a code review and a first run from a clean clone, each finding fixed with a test | done 2026-12-13 |
 | 3 | Signed and notarized macOS archives | `go run ./cmd/release -sign` writes archives only when Apple's notary service accepts the binaries, and a downloaded archive runs with no warning (D-007) | done 2026-12-13 |
 | 4 | Release v0.1.0 **(ask)** | the tag, and a GitHub release with the archives and `SHA256SUMS` | done 2026-12-13 |
+| 5 | A baseline of how people find and install the board | the maintainer's private report holds the release checks, the metadata, the search results and the traffic, dated | done 2026-12-14 |
+| 6 | The licence reads as MIT | `TestLicences` holds `LICENSE.md` to the MIT text alone and the README to the skill's terms (D-008) | done 2026-12-14 |
+| 7 | A README a stranger understands at a glance | the first screen says what the board is, shows it, and gives the install commands and what it reads; a test checks that every flag the README names is one `hq` has | todo |
+| 8 | A tour, a social card and a GIF | `TestScreens` also draws `docs/screens/tour.svg`; `bin/images` draws the 1280x640 card and the GIF from the board's pictures (D-011) | todo |
+| 9 | A Homebrew cask from the release's own sums | `go run ./cmd/release -cask v0.1.0` prints a cask whose sums are the release's; on macOS arm64 a local copy of the tap passes `brew audit`, installs it, runs `hq -version` and uninstalls it, leaving Homebrew's trust list as it was (D-009) | todo |
+| 10 | The website, in `docs/` | `TestSite` checks every page's links, canonical address, sitemap entry and images; screenshots at 1920, 1440 and 390 pixels looked at (D-010) | todo |
+| 11 | The launch kit, in `docs/launch/` | the directory entries, a Show HN, one Reddit post, a DEV article and short replies, each claim checked against the code or the docs | todo |
+| 12 | Publish the repo and its metadata **(ask)** | `master` pushed; the description and topics set; Pages serves `docs/` at `onembyte.github.io/1mb-hq/` and the homepage points there; pkg.go.dev and GitHub name MIT | todo |
+| 13 | The cask in the tap **(ask)** | `brew install onembyte/tap/1mb-hq` installs the release on a clean Homebrew and `hq -version` prints it | todo |
+| 14 | Search engines and directories **(ask)** | each submission's address or receipt and each result recorded by the maintainer; Search Console and Bing verified by the maintainer | todo |
+| 15 | Launch posts **(ask)** | each post published by the maintainer, its address recorded | todo |
 
 ## Risks
 
@@ -40,6 +64,9 @@ Mark gates **(ask)**; use `todo`, `doing`, `done YYYY-MM-DD`, `blocked: reason` 
   a new sample in that reader's tests and a fix (steps after 4, as they come).
 - Notarization needs the maintainer's Apple Developer account; without it a release falls back to the quarantine
   note in the README (step 3).
+- A public claim drifts from the code: the README, the site and the launch kit name flags, files and platforms that
+  a release can change. Tests pin the flags and the links (steps 7 and 10); each release checks the rest.
+- Homebrew's tap trust list changes when a cask is installed to test it (step 9): back it up first, restore it after.
 
 ## Questions for the person
 

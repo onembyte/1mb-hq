@@ -183,5 +183,6 @@ archives differ from one run to the next.
 
 ## Licence
 
-The board is under the MIT License. The methodical skill in `skill/methodical/` keeps its own: CC BY 4.0 for its
-text, CC0 1.0 for its templates and MIT for its scripts. See `LICENSE.md`.
+The board, every file outside `skill/methodical/`, is under the MIT License, in `LICENSE.md`. The methodical skill
+keeps its own licence, in `skill/methodical/LICENSE.md`: CC BY 4.0 for its text, CC0 1.0 for its templates and the
+MIT License for its scripts.

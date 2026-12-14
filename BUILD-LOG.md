@@ -67,3 +67,29 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
 - Decisions: the maintainer's go-ahead to release.
 - Next: none in this plan.
 
+
+## 2026-12-14, step 5: A baseline of how people find and install the board
+
+- Ran: `gh repo view` and `gh release download v0.1.0`; `shasum -a 256 -c SHA256SUMS`; `codesign --verify --strict`
+  and `spctl -a -t open --context context:primary-signature` on the macOS binaries, one with a quarantine flag;
+  `hq -frame` against one invented project with an empty home; pkg.go.dev, `onembyte.github.io` and the Pages API
+  over HTTPS; seven web searches and four `gh search repos` queries; the traffic API.
+- Evidence: the four archives match `SHA256SUMS`; both macOS binaries are valid, and the arm64 one is accepted as a
+  notarized Developer ID binary and runs while quarantined (`hq v0.1.0 (1951675076b5)`). `spctl --type execute`
+  rejects any bare binary as "not an app", so it is the wrong check for a command. pkg.go.dev reads the licence as
+  UNKNOWN and hides the documentation; GitHub calls it "Other". No topics, homepage or Pages site. The board is absent
+  from every web search and from GitHub's search for anything but its name. A Homebrew formula cannot be named
+  `1mb-hq`, and homebrew/core has an `hq`. The searches and traffic are in the maintainer's private notes.
+- Decisions: D-008 to D-011.
+- Next: step 6, the licence.
+
+## 2026-12-14, step 6: The licence reads as MIT
+
+- Ran: `TestLicences` rewritten first and seen failing ("LICENSE.md has more than a title before the copyright line",
+  "the README's licence section lacks `skill/methodical/LICENSE.md`"); then `LICENSE.md` cut to the MIT License and
+  the note on the skill's licence moved to the README; `go test ./...` with the maintainer's private words;
+  `go vet ./...`; `git diff --check`.
+- Evidence: every package passes; the test holds `LICENSE.md` to a title, the copyright line and the MIT text word
+  for word. pkg.go.dev and GitHub read it again only after the push (step 12).
+- Decisions: D-008.
+- Next: step 7, the README.

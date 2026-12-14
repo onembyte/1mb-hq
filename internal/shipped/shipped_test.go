@@ -169,7 +169,22 @@ func TestNothingOfTheAuthorsWorkspace(t *testing.T) {
 	}
 }
 
-// The board is under MIT; the skill keeps its own licence (one LICENSE.md for the repo).
+// mitBody is the MIT License after its copyright line, word for word, as licence detectors match it.
+const mitBody = `Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`
+
+// The board is under MIT, in a LICENSE.md that holds the MIT text alone so that pkg.go.dev and GitHub detect it, as
+// decided in D-008 of DECISIONS.md; the skill keeps its own licence, which the README names.
 func TestLicences(t *testing.T) {
 	read := func(name string) string {
 		data, err := os.ReadFile(filepath.Join(root, name))
@@ -178,25 +193,25 @@ func TestLicences(t *testing.T) {
 		}
 		return string(data)
 	}
-	board, skill := read("LICENSE.md"), read("skill/methodical/LICENSE.md")
-	for _, want := range []string{
-		"## MIT License",
-		"Permission is hereby granted, free of charge, to any person obtaining a copy of this software",
-		`THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND`,
-		"`skill/methodical/`",
-		"`skill/methodical/LICENSE.md`",
-	} {
-		if !strings.Contains(board, want) {
-			t.Errorf("LICENSE.md lacks %q", want)
-		}
+	words := func(s string) string { return strings.Join(strings.Fields(s), " ") }
+	board, skill, readme := read("LICENSE.md"), read("skill/methodical/LICENSE.md"), read("README.md")
+	holder := regexp.MustCompile(`(?m)^Copyright \(c\) \d{4} \S.*$`)
+	at := holder.FindStringIndex(board)
+	if at == nil {
+		t.Fatal("LICENSE.md names no holder")
 	}
-	if regexp.MustCompile(`Copyright \(c\) \d{4} \S`).FindString(board) == "" {
-		t.Error("LICENSE.md names no holder")
+	if title := words(board[:at[0]]); title != "# MIT License" && title != "MIT License" {
+		t.Errorf("LICENSE.md has more than a title before the copyright line: %q", title)
+	}
+	if words(board[at[1]:]) != words(mitBody) {
+		t.Error("LICENSE.md after the copyright line is not the MIT License alone")
 	}
 	if !strings.Contains(skill, "CC BY 4.0") || !strings.Contains(skill, "CC0 1.0") {
 		t.Error("the skill's own licence changed")
 	}
-	if readme := read("README.md"); !strings.Contains(readme, "LICENSE.md") {
-		t.Error("the README does not point to the licence")
+	for _, want := range []string{"LICENSE.md", "`skill/methodical/LICENSE.md`", "CC BY 4.0", "CC0 1.0", "MIT License"} {
+		if !strings.Contains(readme, want) {
+			t.Errorf("the README's licence section lacks %q", want)
+		}
 	}
 }

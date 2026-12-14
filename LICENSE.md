@@ -1,13 +1,4 @@
-# License
-
-1mb-hq has two parts, each with its own licence.
-
-- The board (every file outside `skill/methodical/`: the Go code, the status line script, the docs) is licensed under
-  the MIT License, below.
-- The methodical skill in `skill/methodical/` keeps its own licence, in `skill/methodical/LICENSE.md`: its text under
-  CC BY 4.0, its templates in `assets/` under CC0 1.0, and its scripts under the MIT License.
-
-## MIT License
+# MIT License
 
 Copyright (c) 2026 Franco Michetti
 
