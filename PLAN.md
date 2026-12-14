@@ -53,8 +53,8 @@ Mark gates **(ask)**; use `todo`, `doing`, `done YYYY-MM-DD`, `blocked: reason` 
 | 9 | A Homebrew cask from the release's own sums | `go run ./cmd/release -cask v0.1.0` prints a cask whose sums are the release's; on macOS arm64 a local copy of the tap passes `brew audit`, installs it, runs `hq -version` and uninstalls it, leaving Homebrew's trust list as it was (D-009) | done 2026-12-14 |
 | 10 | The website, in `docs/` | `TestSite` checks every page's links, canonical address, sitemap entry and images; screenshots at 1920, 1440 and 390 pixels looked at (D-010) | done 2026-12-14 |
 | 11 | The launch kit: the public part in `docs/launch/`, the posts kept privately (D-013) | the directory entries, a Show HN, one Reddit post, a DEV article and short replies, each claim checked against the code or the docs | done 2026-12-14 |
-| 12 | Publish the repo and its metadata **(ask)** | `master` pushed; the description and topics set; Pages serves `docs/` at `onembyte.github.io/1mb-hq/` and the homepage points there; pkg.go.dev and GitHub name MIT | todo |
-| 13 | The cask in the tap **(ask)** | `brew install onembyte/tap/1mb-hq` installs the release on a clean Homebrew and `hq -version` prints it | todo |
+| 12 | Publish the repo and its metadata **(ask)** | `master` pushed; the description and topics set; Pages serves `docs/` at `onembyte.github.io/1mb-hq/` and the homepage points there; pkg.go.dev and GitHub name MIT | doing: GitHub names MIT; pkg.go.dev waits for a new tag, the social card for the owner |
+| 13 | The cask in the tap **(ask)** | `brew install onembyte/tap/1mb-hq` installs the release on a clean Homebrew and `hq -version` prints it | done 2026-12-14 |
 | 14 | Search engines and directories **(ask)** | each submission's address or receipt and each result recorded by the maintainer; Search Console and Bing verified by the maintainer | todo |
 | 15 | Launch posts **(ask)** | each post published by the maintainer, its address recorded | todo |
 

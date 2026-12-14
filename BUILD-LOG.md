@@ -157,3 +157,18 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   were not run; the site is not live, so nothing was checked on its address.
 - Decisions: D-010, D-011, D-013.
 - Next: the gates, steps 12 to 15.
+
+## 2026-12-14, steps 12 (most of it) and 13: the repo published with its site, and the cask in the tap
+
+- Ran, on the maintainer's yes: the full suite with the maintainer's private words, then `git push origin master`
+  (`c181aa9..80b1529`); Pages turned on from `master` `/docs`; `gh repo edit` for the homepage, the description from
+  `docs/launch/README.md` and 18 topics; the tap's commit pushed to `onembyte/homebrew-tap` (`f9af21d..5cd2c31`) and
+  its description changed to name both tools; `curl` on every page; `brew audit --cask --online --strict` on the
+  published cask, with `~/.homebrew/trust.json` backed up and copied back.
+- Evidence: the first Pages build of `80b1529` reports `built`; every page, the sitemap, the card, the GIF, the icon
+  and the tour answer 200 at `https://onembyte.github.io/1mb-hq/`, and an unknown path gets the site's 404 page. The
+  cask on GitHub hashes the same as the one audited and installed in step 9; the online audit, which failed only on
+  the homepage before, now reports nothing. The trust list hashes as before.
+- Not done: GitHub now names the licence MIT, but pkg.go.dev still shows UNKNOWN; the social card is uploaded by the owner in the repo's settings (`docs/social-preview.png`); pkg.go.dev
+  still reads v0.1.0's old licence file until a new tag.
+- Next: steps 14 and 15, each with the maintainer's yes.
