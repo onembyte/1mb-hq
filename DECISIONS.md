@@ -132,3 +132,18 @@ Number decisions and never edit them away; a changed decision is a new entry tha
   in their own voice.
 - Rejected: the whole kit in `docs/launch/`, as the plan first said.
 - Supersedes: none.
+
+## D-014: The website moves to its own host on Cloudflare
+
+- Who and when: the maintainer, 2026-12-14, and their agent for the details
+- What: the website is served at `https://1mb-hq.francomichetti.com/` by Cloudflare, as a Worker with static assets
+  from `docs/` (`wrangler.jsonc`), like the maintainer's other sites. Every canonical address, the sitemap, the card,
+  the README, the launch kit and the cask's homepage name that host. At a host's root the site also serves
+  `robots.txt` and Cloudflare's `_headers` (a strict content policy; the board's pictures, which carry their own
+  `<style>`, get one that allows only that), and the 404 page links from `/`. The maintainer's private words allow
+  this one host and nothing else of their name.
+- Why: the maintainer asked for it, beside their other sites, and listed it on their portfolio.
+- Rejected: GitHub Pages with a custom domain, which keeps the hosting off the maintainer's Cloudflare account; a
+  Cloudflare copy that keeps GitHub's address as canonical, which leaves two sites competing.
+- Supersedes: D-010, where it puts the site on GitHub Pages and rejects the maintainer's own domain. The rest of D-010
+  (static HTML in `docs/` drawn by a test, no script, analytics, outside fonts or workflow) stands.

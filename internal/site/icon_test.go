@@ -30,8 +30,8 @@ func TestEveryPageLinksTheIcon(t *testing.T) {
 			continue
 		}
 		target := href
-		if strings.HasPrefix(href, "/1mb-hq/") {
-			target = strings.TrimPrefix(href, "/1mb-hq/")
+		if strings.HasPrefix(href, "/") {
+			target = strings.TrimPrefix(href, "/")
 		} else {
 			target = path.Clean(path.Join(path.Dir(name), href))
 		}

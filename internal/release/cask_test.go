@@ -30,7 +30,7 @@ cask "1mb-hq" do
   url "https://github.com/onembyte/1mb-hq/releases/download/v#{version}/1mb-hq_#{version}_#{os}_#{arch}.tar.gz"
   name "1mb-hq"
   desc "Terminal dashboard for Claude Code and Codex sessions, plans and approvals"
-  homepage "https://onembyte.github.io/1mb-hq/"
+  homepage "https://1mb-hq.francomichetti.com/"
 
   livecheck do
     url :url

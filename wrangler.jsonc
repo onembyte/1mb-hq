@@ -1,0 +1,14 @@
+// The website on Cloudflare, as D-014 of DECISIONS.md decides: a Worker with no code of its own that serves docs/ as
+// static files at the root of its own host. Deploy from a clean checkout of master: npx wrangler deploy
+{
+  "name": "1mb-hq",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./docs",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "1mb-hq.francomichetti.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

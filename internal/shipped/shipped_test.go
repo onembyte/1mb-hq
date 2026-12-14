@@ -100,9 +100,9 @@ func TestNothingPointsIntoPrivatePlans(t *testing.T) {
 }
 
 // private are the author's own words, kept outside the repo: HQ_PRIVATE_WORDS names a file of words (names, hosts,
-// projects; # starts a comment), and HQ_PRIVATE_ROOTS names folders whose <category>/<project> labels count too.
-func private(t *testing.T) []string {
-	var words []string
+// projects; # starts a comment; + starts a phrase allowed to ship, such as the website's host), and HQ_PRIVATE_ROOTS
+// names folders whose <category>/<project> labels count too.
+func private(t *testing.T) (words, allowed []string) {
 	if name := os.Getenv("HQ_PRIVATE_WORDS"); name != "" {
 		f, err := os.Open(name)
 		if err != nil {
@@ -111,7 +111,11 @@ func private(t *testing.T) []string {
 		defer f.Close()
 		lines := bufio.NewScanner(f)
 		for lines.Scan() {
-			if w := strings.TrimSpace(lines.Text()); w != "" && !strings.HasPrefix(w, "#") {
+			switch w := strings.TrimSpace(lines.Text()); {
+			case w == "" || strings.HasPrefix(w, "#"):
+			case strings.HasPrefix(w, "+"):
+				allowed = append(allowed, strings.ToLower(strings.TrimSpace(w[1:])))
+			default:
 				words = append(words, strings.ToLower(w))
 			}
 		}
@@ -133,7 +137,50 @@ func private(t *testing.T) []string {
 			}
 		}
 	}
-	return words
+	return words, allowed
+}
+
+// hit is a private word found in a text: its number in the list and where it starts.
+type hit struct{ word, at int }
+
+// wholeAt are the places where w stands in lower as a whole word.
+func wholeAt(lower, w string) [][2]int {
+	var out [][2]int
+	for from := 0; w != ""; {
+		i := strings.Index(lower[from:], w)
+		if i < 0 {
+			break
+		}
+		i += from
+		end := i + len(w)
+		if (i == 0 || !isWordChar(lower[i-1])) && (end == len(lower) || !isWordChar(lower[end])) {
+			out = append(out, [2]int{i, end})
+		}
+		from = end
+	}
+	return out
+}
+
+// hits are the private words standing whole in text, any case, outside the allowed phrases.
+func hits(text string, words, allowed []string) []hit {
+	lower := strings.ToLower(text)
+	var excused [][2]int
+	for _, a := range allowed {
+		excused = append(excused, wholeAt(lower, a)...)
+	}
+	var out []hit
+	for n, w := range words {
+	next:
+		for _, at := range wholeAt(lower, w) {
+			for _, e := range excused {
+				if e[0] <= at[0] && at[1] <= e[1] {
+					continue next
+				}
+			}
+			out = append(out, hit{word: n, at: at[0]})
+		}
+	}
+	return out
 }
 
 func isWordChar(b byte) bool {
@@ -143,7 +190,7 @@ func isWordChar(b byte) bool {
 // The author's: none of the private words, as a whole word, outside a licence (which names its holder). A failure
 // names the file, the line and the word's number in the list, never the word.
 func TestNothingOfTheAuthorsWorkspace(t *testing.T) {
-	words := private(t)
+	words, allowed := private(t)
 	if len(words) == 0 {
 		t.Skip("no private words: set HQ_PRIVATE_WORDS or HQ_PRIVATE_ROOTS")
 	}
@@ -151,20 +198,8 @@ func TestNothingOfTheAuthorsWorkspace(t *testing.T) {
 		if strings.HasPrefix(filepath.Base(name), "LICENSE") {
 			continue
 		}
-		lower := strings.ToLower(text)
-		for n, w := range words {
-			for from := 0; ; {
-				i := strings.Index(lower[from:], w)
-				if i < 0 {
-					break
-				}
-				i += from
-				end := i + len(w)
-				if (i == 0 || !isWordChar(lower[i-1])) && (end == len(lower) || !isWordChar(lower[end])) {
-					t.Errorf("%s:%d: private word #%d", name, lineOf(text, i), n+1)
-				}
-				from = end
-			}
+		for _, h := range hits(text, words, allowed) {
+			t.Errorf("%s:%d: private word #%d", name, lineOf(text, h.at), h.word+1)
 		}
 	}
 }

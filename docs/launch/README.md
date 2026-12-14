@@ -125,7 +125,7 @@ a capture of a real workspace.
 - Claude Code limit readings need `statusline/save-rate-limits.py` from the repo and Python 3.9 or newer. Codex writes its own readings, so Codex limits need no setup.
 - The methodical skill in `skill/methodical/` works with Claude Code and Codex and teaches the agent to keep a project's plan, decisions, and log on disk. Its separate terms are CC BY 4.0 for text, CC0 for templates, and MIT for scripts.
 - Install with `go install github.com/onembyte/1mb-hq/cmd/hq@latest`, using Go 1.26 or newer, or use the release archives for macOS and Linux, arm64 and amd64, with `SHA256SUMS`. The macOS binaries are signed and notarized. It has been run on macOS only; the Linux builds come from the same command and tests but have not been run on Linux yet.
-- Use the [repository](https://github.com/onembyte/1mb-hq), [site](https://onembyte.github.io/1mb-hq/), and [releases](https://github.com/onembyte/1mb-hq/releases) URLs as given.
+- Use the [repository](https://github.com/onembyte/1mb-hq), [site](https://1mb-hq.francomichetti.com/), and [releases](https://github.com/onembyte/1mb-hq/releases) URLs as given.
 - Describe neighbors fairly: Herdr is a runtime that owns your agents' terminals, keeps them running, and restores layouts. Agent Deck runs each agent in its own tmux session, with a list, attach, send, and a web UI. 1mb-hq answers what waits on you and where every project stands, from files.
 
 ### Claims the copy must avoid

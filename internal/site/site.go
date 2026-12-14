@@ -15,7 +15,7 @@ import (
 	"github.com/onembyte/1mb-hq/internal/methodical"
 )
 
-const Base = "https://onembyte.github.io/1mb-hq/" // where Pages serves docs/
+const Base = "https://1mb-hq.francomichetti.com/" // where Cloudflare serves docs/, from the root of its own host
 const Release = "v0.1.0"                          // the newest release the pages name
 
 type navLink struct {
@@ -47,7 +47,7 @@ func dataFor(name string) pageData {
 	switch name {
 	case "index.html":
 	case "404.html":
-		d.Root, d.Path = "/1mb-hq/", "404"
+		d.Root, d.Path = "/", "404"
 	default:
 		d.Path = strings.TrimSuffix(name, ".html") + "/"
 		d.Root = strings.Repeat("../", strings.Count(d.Path, "/"))
@@ -97,7 +97,8 @@ func structuredData(d pageData) (template.JS, error) {
 	return template.JS(encoded), err
 }
 
-// Build renders every page in pages/ through layout.html, and adds style.css, favicon.svg, sitemap.xml and .nojekyll.
+// Build renders every page in pages/ through layout.html, and adds style.css, favicon.svg, sitemap.xml, robots.txt,
+// Cloudflare's _headers and .nojekyll.
 // The map's keys are paths under docs/, such as "index.html" and "install/index.html".
 func Build(src fs.FS) (map[string][]byte, error) {
 	layout, err := template.ParseFS(src, "layout.html")
@@ -111,6 +112,10 @@ func Build(src fs.FS) (map[string][]byte, error) {
 	icon, err := fs.ReadFile(src, "favicon.svg")
 	if err != nil {
 		return nil, fmt.Errorf("favicon.svg: %w", err)
+	}
+	headers, err := fs.ReadFile(src, "_headers")
+	if err != nil {
+		return nil, fmt.Errorf("_headers: %w", err)
 	}
 	var names []string
 	err = fs.WalkDir(src, "pages", func(name string, entry fs.DirEntry, err error) error {
@@ -129,7 +134,8 @@ func Build(src fs.FS) (map[string][]byte, error) {
 	if len(names) == 0 {
 		return nil, fmt.Errorf("pages: no HTML pages")
 	}
-	out := map[string][]byte{"style.css": style, "favicon.svg": icon, ".nojekyll": {}}
+	out := map[string][]byte{"style.css": style, "favicon.svg": icon, "_headers": headers, ".nojekyll": {},
+		"robots.txt": []byte("User-agent: *\nAllow: /\n\nSitemap: " + Base + "sitemap.xml\n")}
 	type sitemapURL struct {
 		Loc string `xml:"loc"`
 	}

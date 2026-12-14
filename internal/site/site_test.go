@@ -171,7 +171,7 @@ func TestOneH1AndNoSkippedHeading(t *testing.T) {
 	}
 }
 
-// Links and files: inside the site every link is relative (or under /1mb-hq/ on the 404 page, which is served at any
+// Links and files: inside the site every link is relative (or from the root on the 404 page, which is served at any
 // depth) and leads to a page or a file in docs/; pictures, styles and the icon come from the site itself; links
 // out are HTTPS; there are no in-page anchors.
 func TestLinksAndFilesResolve(t *testing.T) {
@@ -203,11 +203,11 @@ func TestLinksAndFilesResolve(t *testing.T) {
 				}
 				var target string
 				if strings.HasPrefix(ref, "/") {
-					if name != "404.html" || !strings.HasPrefix(ref, "/1mb-hq/") {
+					if name != "404.html" {
 						t.Errorf("%s: %s=%q is root-relative", name, key, ref)
 						continue
 					}
-					target = strings.TrimPrefix(ref, "/1mb-hq/")
+					target = strings.TrimPrefix(ref, "/")
 				} else {
 					target = path.Clean(path.Join(path.Dir(name), ref))
 					if strings.HasPrefix(target, "..") {

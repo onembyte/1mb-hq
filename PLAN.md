@@ -57,6 +57,7 @@ Mark gates **(ask)**; use `todo`, `doing`, `done YYYY-MM-DD`, `blocked: reason` 
 | 13 | The cask in the tap **(ask)** | `brew install onembyte/tap/1mb-hq` installs the release on a clean Homebrew and `hq -version` prints it | done 2026-12-14 |
 | 14 | Search engines and directories **(ask)** | each submission's address or receipt and each result recorded by the maintainer; Search Console and Bing verified by the maintainer | todo |
 | 15 | Launch posts **(ask)** | each post published by the maintainer, its address recorded | todo |
+| 16 | The website on its own host, `1mb-hq.francomichetti.com`, on Cloudflare (D-014) | `TestTheSiteHasAHostOfItsOwn`, `robots.txt` and `_headers` tested; every page answers 200 there with the policy header, the tour still moves, and the repo, the cask and the README name the host | doing |
 
 ## Risks
 
