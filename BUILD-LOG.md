@@ -197,3 +197,18 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
 - Left: the GitHub Pages copy at the old address still serves, its pages pointing to the new host.
 - Then, on the maintainer's yes: GitHub Pages turned off (`gh api -X DELETE repos/onembyte/1mb-hq/pages`); the old
   address answers 404 and the Cloudflare site 200. `docs/.nojekyll`, which only GitHub Pages read, is now unused.
+
+## 2026-12-14, step 17: `o` opens a session where it runs
+
+- Ran: the failing tests first (`internal/ui/open_test.go`; the jump, the Codex locks, the local reader and the
+  wiring moved to a session value and a pid), then the code, written by Codex (`gpt-6.1-sol`) in a throwaway worktree
+  from those tests and reviewed here. Here: which key gives way on a narrow bar (`a answer` in the list, `o open` in
+  the questions), since an earlier test keeps the arrows named at 80 columns. The pictures, the site and `demo.gif`
+  redrawn; the README, the Claude Code and Codex guides and the privacy page name `o`, and the privacy page now
+  lists `ps` and `claude agents --json`, which the jump has always run.
+- Evidence: `go test ./...` with the maintainer's private words, `go vet`, `gofmt` and `git diff --check` all clean.
+  `o` jumps to the selected session in the list and in its questions, at 160 and 80 columns; a late answer for
+  another session never shows; a board without a jump, or with no session, does nothing. A Codex thread carries the
+  pid that holds its lock; one without a terminal is named without asking Claude Code.
+- Not verified: `o` pressed in the real board on this computer, since it brings a Terminal tab forward on the
+  maintainer's screen; no Codex thread was open to try.

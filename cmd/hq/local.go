@@ -34,7 +34,7 @@ func newLocal(s settings, getenv func(string) string, home string, run runner) (
 	claudeHome, codexHome := agentHomes(getenv, home)
 	locks := filepath.Join(codexHome, "thread-writer-locks")
 	agents := local.Agents{ClaudeHome: fsPath(claudeHome), CodexHome: fsPath(codexHome), Alive: processAlive,
-		OpenThreads: func() map[string]bool {
+		OpenThreads: func() map[string]int {
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
 			return openThreads(ctx, run, locks)
@@ -77,9 +77,9 @@ func processAlive(pid int) bool {
 	return err == nil || errors.Is(err, syscall.EPERM)
 }
 
-// openThreads gives the Codex threads whose writer lock a running process holds, as the server reads them; nil when the
-// locks cannot be read, so a thread that moved in the last minutes counts as live instead.
-func openThreads(ctx context.Context, run runner, folder string) map[string]bool {
+// openThreads gives open Codex thread ids and the pids holding their writer locks; nil when the locks cannot be
+// read, so a thread that moved in the last minutes counts as live instead.
+func openThreads(ctx context.Context, run runner, folder string) map[string]int {
 	if info, err := os.Stat(folder); err != nil || !info.IsDir() {
 		return nil
 	}

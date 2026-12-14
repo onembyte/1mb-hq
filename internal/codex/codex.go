@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -345,17 +346,25 @@ func ThreadNames(text string) map[string]string {
 	return out
 }
 
-// HeldLocks reads `lsof -nP -Fpn +d ~/.codex/thread-writer-locks` (file names only): the threads whose writer lock a
-// running process holds, which are the open ones.
-func HeldLocks(lsof string) map[string]bool {
-	out := map[string]bool{}
+// HeldLocks reads `lsof -nP -Fpn +d ~/.codex/thread-writer-locks`: open thread ids and the pids holding their writer
+// locks. When a thread appears more than once, it keeps the first holder.
+func HeldLocks(lsof string) map[string]int {
+	out := map[string]int{}
+	pid := 0
 	for _, line := range strings.Split(lsof, "\n") {
+		if strings.HasPrefix(line, "p") {
+			pid, _ = strconv.Atoi(line[1:])
+			continue
+		}
 		if !strings.HasPrefix(line, "n") {
 			continue
 		}
 		name := line[strings.LastIndex(line, "/")+1:]
 		if strings.HasSuffix(name, ".lock") && !strings.HasPrefix(name, ".") {
-			out[strings.TrimSuffix(name, ".lock")] = true
+			id := strings.TrimSuffix(name, ".lock")
+			if _, held := out[id]; !held {
+				out[id] = pid
+			}
 		}
 	}
 	return out

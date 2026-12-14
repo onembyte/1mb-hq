@@ -278,14 +278,14 @@ func TestCodexThreadsMovingInTheLastMinutesAreLive(t *testing.T) {
 
 func TestCodexThreadsWithAHeldLockAreLive(t *testing.T) {
 	r := reader(nil)
-	r.OpenThreads = func() map[string]bool { return map[string]bool{"th-done": true} }
+	r.OpenThreads = func() map[string]int { return map[string]int{"th-done": 5058} }
 	live, _, _ := r.Read(agentHome(), now)
 	if len(live) != 3 {
 		t.Fatalf("live %d", len(live))
 	}
 	codex := live[2]
 	if codex.Session.Session != "th-done" || codex.Session.Name != "Codex · headless (codex exec)" ||
-		codex.State.State != "idle" || codex.State.Since != "2026-12-04T08:09:00" {
+		codex.State.State != "idle" || codex.State.Since != "2026-12-04T08:09:00" || codex.Session.PID != 5058 {
 		t.Fatalf("codex %+v", codex)
 	}
 }

@@ -1,4 +1,4 @@
-// Package terminal brings a live session's Terminal tab to the front, so the person answers it themselves.
+// Package terminal brings a live session's Terminal tab to the front.
 // It never types into a session and never sends one a message: the scripts only select a tab or open
 // `claude attach` in a new window. Every value reaches AppleScript as an argument, never pasted into a script.
 package terminal
@@ -15,6 +15,13 @@ import (
 
 // Run runs a program and returns its standard output; cmd/hq passes os/exec, tests pass a fake.
 type Run func(ctx context.Context, name string, args ...string) ([]byte, error)
+
+// Session identifies where a session runs. Engine is the board's engine name, "Claude Code" or "Codex"; ID is the
+// session or thread id.
+type Session struct {
+	Engine, Host, ID string
+	PID              int
+}
 
 // Jumper finds sessions on this computer; Host is the name the board gives this computer's sessions.
 type Jumper struct {
@@ -71,30 +78,33 @@ var attachScript = []string{
 }
 
 // Jump brings the session forward and returns a sentence saying what happened; an error is a sentence too.
-func (j Jumper) Jump(ctx context.Context, host string, pid int, session string) (string, error) {
-	if host != "" && host != j.Host {
-		return "", fmt.Errorf("It runs on %s: answer it there.", host)
+func (j Jumper) Jump(ctx context.Context, s Session) (string, error) {
+	if s.Host != "" && s.Host != j.Host {
+		return "", fmt.Errorf("It runs on %s, not on this computer.", s.Host)
 	}
-	if pid <= 0 {
+	if s.PID <= 0 {
 		return "", errors.New("It has no process on this Mac to find.")
 	}
-	out, err := j.Run(ctx, "ps", "-o", "tty=", "-p", strconv.Itoa(pid))
+	out, err := j.Run(ctx, "ps", "-o", "tty=", "-p", strconv.Itoa(s.PID))
 	tty := strings.TrimSpace(string(out))
 	if err != nil || tty == "" {
 		return "", errors.New("It is no longer running.")
 	}
 	if tty == "??" {
-		return j.attach(ctx, pid, session)
+		if s.Engine == "Codex" {
+			return "", errors.New("It runs without a terminal, so there is no tab to bring forward.")
+		}
+		return j.attach(ctx, s.PID, s.ID)
 	}
 	if !ttyName.MatchString(tty) {
-		return "", errors.New("Its terminal is not one the board can find: answer it there.")
+		return "", errors.New("Its terminal is not one the board can find.")
 	}
 	out, err = j.osascript(ctx, focusScript, "/dev/"+tty)
 	if err != nil {
 		return "", err
 	}
 	if strings.TrimSpace(string(out)) != "found" {
-		return "", fmt.Errorf("It is not in a Terminal tab (it runs on %s): answer it there.", tty)
+		return "", fmt.Errorf("It is not in a Terminal tab (it runs on %s).", tty)
 	}
 	return "Brought its Terminal tab to the front.", nil
 }

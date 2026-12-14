@@ -147,3 +147,16 @@ Number decisions and never edit them away; a changed decision is a new entry tha
   Cloudflare copy that keeps GitHub's address as canonical, which leaves two sites competing.
 - Supersedes: D-010, where it puts the site on GitHub Pages and rejects the maintainer's own domain. The rest of D-010
   (static HTML in `docs/` drawn by a test, no script, analytics, outside fonts or workflow) stands.
+
+## D-015: `o` opens a session where it already runs
+
+- Who and when: the maintainer asked for an `o` key in Sessions that opens the session in a separate terminal,
+  2026-12-14; their agent chose how
+- What: `o` brings the selected session's own Terminal tab to the front, the same jump `enter` makes on a chat
+  question, and the board stays in its own terminal. A Claude Code session that runs in the background opens in a
+  new Terminal window with `claude attach`. A Codex session is found through the process that holds its thread lock.
+  A session that runs elsewhere, or without a terminal, gets a sentence that says so.
+- Why: a live session already has a terminal. Starting it again in a new window, with `claude --resume` or
+  `codex resume`, would put two processes on one conversation, each writing its own replies.
+- Rejected: resuming the session in a new window; opening it inside the board's terminal.
+- Supersedes: none.

@@ -94,7 +94,7 @@ func TestOpenThreadsReadsTheHeldLocks(t *testing.T) {
 		}
 	}
 	got := openThreads(context.Background(), reply("p42\nn"+locks+"/th-1.lock\n", nil), locks)
-	if !reflect.DeepEqual(got, map[string]bool{"th-1": true}) || strings.Join(called, " ") != "lsof -nP -Fpn +d "+locks {
+	if !reflect.DeepEqual(got, map[string]int{"th-1": 42}) || strings.Join(called, " ") != "lsof -nP -Fpn +d "+locks {
 		t.Errorf("got %v from %v", got, called)
 	}
 	if got := openThreads(context.Background(), reply("", exitError(1)), locks); got == nil || len(got) != 0 {
@@ -275,10 +275,15 @@ func TestWireHostReachesLocalSessionsAndJump(t *testing.T) {
 						t.Fatalf("session host %q, want %q", got, want)
 					}
 				}
-				if got, err := w.jump(context.Background(), want, 42, "test-session"); err != nil || got != "Brought its Terminal tab to the front." {
+				live := func(host string) board.LiveAgent {
+					var a board.LiveAgent
+					a.Engine, a.Session.Host, a.Session.PID, a.Session.Session = "Claude Code", host, 42, "test-session"
+					return a
+				}
+				if got, err := w.jump(context.Background(), live(want)); err != nil || got != "Brought its Terminal tab to the front." {
 					t.Errorf("jump: %q, %v", got, err)
 				}
-				if _, err := w.jump(context.Background(), "another-computer", 42, "test-session"); err == nil || err.Error() != "It runs on another-computer: answer it there." {
+				if _, err := w.jump(context.Background(), live("another-computer")); err == nil || err.Error() != "It runs on another-computer, not on this computer." {
 					t.Errorf("another computer: %v", err)
 				}
 			})

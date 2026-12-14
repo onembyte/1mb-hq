@@ -63,7 +63,7 @@
   </section>
   <section>
     <h2>What it runs</h2>
-    <p><code>git</code> and <code>lsof</code>, as above. On macOS, when you ask it to bring a session's Terminal tab to the front, it runs an AppleScript through <code>osascript</code>. macOS may ask once to allow it.</p>
+    <p><code>git</code> and <code>lsof</code>, as above. On macOS, when you ask it to bring a session's Terminal tab to the front, it runs <code>ps</code> to find the session's terminal, <code>claude agents --json</code> when a Claude Code session runs in the background, and an AppleScript through <code>osascript</code>. macOS may ask once to allow it.</p>
     <p>It never types into a session.</p>
   </section>
   <section>

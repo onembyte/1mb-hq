@@ -115,7 +115,7 @@ not json
 
 func TestHeldLocks(t *testing.T) {
 	got := HeldLocks("p4936\nn/h/.codex/thread-writer-locks/th-1.lock\nn/h/.codex/thread-writer-locks/.tmp.lock\np5058\nn/h/.codex/thread-writer-locks/th-2.lock\nn/h/.codex/other\n")
-	if want := map[string]bool{"th-1": true, "th-2": true}; !reflect.DeepEqual(got, want) {
+	if want := map[string]int{"th-1": 4936, "th-2": 5058}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v", got)
 	}
 }

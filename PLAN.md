@@ -58,6 +58,7 @@ Mark gates **(ask)**; use `todo`, `doing`, `done YYYY-MM-DD`, `blocked: reason` 
 | 14 | Search engines and directories **(ask)** | each submission's address or receipt and each result recorded by the maintainer; Search Console and Bing verified by the maintainer | todo |
 | 15 | Launch posts **(ask)** | each post published by the maintainer, its address recorded | todo |
 | 16 | The website on its own host, `1mb-hq.francomichetti.com`, on Cloudflare (D-014) | `TestTheSiteHasAHostOfItsOwn`, `robots.txt` and `_headers` tested; every page answers 200 there with the policy header, the tour still moves, and the repo, the cask and the README name the host | done 2026-12-14 |
+| 17 | `o` in Sessions opens the selected session in a terminal of its own (D-015) | tests: `o` jumps to the selected session in either mode and says what happened at any width, a late answer for another session never shows, a Codex session is found by the process that holds its thread lock, a Codex session without a terminal says so without asking Claude Code; the bar names `o open`; the pictures redrawn | done 2026-12-14 |
 
 ## Risks
 

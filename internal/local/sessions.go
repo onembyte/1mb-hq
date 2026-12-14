@@ -27,9 +27,9 @@ const codexLiveMinutes = 5
 type Agents struct {
 	ClaudeHome, CodexHome string
 	Alive                 Alive
-	// OpenThreads gives the Codex threads whose writer lock a running process holds; nil, or a nil answer, means the
-	// locks could not be read, and a thread that moved in the last minutes counts as live instead.
-	OpenThreads func() map[string]bool
+	// OpenThreads gives open Codex thread ids and the pids holding their writer locks; nil, or a nil answer, means
+	// the locks could not be read, so recent threads count as live instead, with pid zero.
+	OpenThreads func() map[string]int
 	Place       func(cwd string) string // a folder's project label
 	Host        string
 	Days        int
@@ -284,17 +284,17 @@ func (a Agents) claudeLive(live []claudecode.Session, summaries map[string]claud
 	return agents
 }
 
-// codexLive picks the open threads: those whose lock a process holds, or without the locks those that moved in the
-// last minutes. Newest first.
+// codexLive picks open threads with the pid holding each lock, or without the locks, recent threads with pid zero.
+// Newest first.
 func (a Agents) codexLive(threads []codex.Summary, names map[string]string, now time.Time) []board.LiveAgent {
-	var open map[string]bool
+	var open map[string]int
 	if a.OpenThreads != nil {
 		open = a.OpenThreads()
 	}
 	var picked []codex.Summary
 	for _, s := range threads {
 		if open != nil {
-			if open[s.Session] {
+			if _, held := open[s.Session]; held {
 				picked = append(picked, s)
 			}
 			continue
@@ -311,6 +311,7 @@ func (a Agents) codexLive(threads []codex.Summary, names map[string]string, now 
 		var la board.LiveAgent
 		la.Engine, la.Origin, la.Model = "Codex", s.Origin, s.Facts.Model
 		la.Session.Session, la.Session.Name, la.Session.Project = s.Session, names[s.Session], a.Place(s.CWD)
+		la.Session.PID = open[s.Session]
 		if la.Session.Name == "" {
 			la.Session.Name = "Codex · " + s.Origin
 		}

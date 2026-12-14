@@ -107,7 +107,9 @@ func wire(ctx context.Context, s settings, getenv func(string) string, home stri
 	}
 	// The jump finds only sessions named as this computer.
 	jumper.Host = w.host
-	w.jump = jumper.Jump
+	w.jump = func(ctx context.Context, a board.LiveAgent) (string, error) {
+		return jumper.Jump(ctx, terminal.Session{Engine: a.Engine, Host: a.Session.Host, PID: a.Session.PID, ID: a.Session.Session})
+	}
 	return w
 }
 

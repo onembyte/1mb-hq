@@ -16,9 +16,9 @@ import (
 type ReadFeed func(context.Context) (board.Feed, error)
 type SendAnswer func(context.Context, string, string, string) error
 
-// JumpSession brings a live session forward so the person answers it themselves: host, pid and session id in,
-// a sentence out. The board never types into a session.
-type JumpSession func(ctx context.Context, host string, pid int, session string) (string, error)
+// JumpSession brings a live agent's session forward and returns a sentence saying what happened.
+// The board never types into a session.
+type JumpSession func(ctx context.Context, a board.LiveAgent) (string, error)
 
 // PreviewAnswer says what an answer would write, for the confirmation bar; empty when there is nothing to say.
 type PreviewAnswer func(ctx context.Context, item, decision string) string
@@ -60,6 +60,8 @@ type Model struct {
 	preview             string
 	sessionJump         string
 	sessionJumpFor      string
+	sessionOpen         string
+	sessionOpenFor      string
 	answerFromSession   bool
 	data                board.OverviewData
 	taskData            board.TasksData
@@ -118,6 +120,11 @@ type jumpMsg struct {
 	text string
 	err  error
 }
+type openMsg struct {
+	key  string
+	text string
+	err  error
+}
 type previewMsg struct{ item, decision, text string }
 
 type answerMsg struct {
@@ -154,7 +161,7 @@ func (m *Model) confirm(decision string) tea.Cmd {
 	}
 }
 
-// WithJump lets enter on a question a session asked in its chat bring that session forward.
+// WithJump lets enter on a chat question and o in Sessions bring the session forward.
 func (m Model) WithJump(jump JumpSession) Model {
 	m.jump = jump
 	return m
@@ -403,6 +410,20 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if m.tab == 1 {
 			switch msg.String() {
+			case "o":
+				s, ok := sessionAt(m.sessionData, m.sessionSelected)
+				if m.jump == nil || !ok {
+					return m, nil
+				}
+				key := s.Agent.Session.Session
+				m.sessionOpenFor, m.sessionOpen = key, "Looking for its terminal."
+				jump, agent := m.jump, s.Agent
+				return m, func() tea.Msg {
+					ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+					defer cancel()
+					text, err := jump(ctx, agent)
+					return openMsg{key: key, text: text, err: err}
+				}
 			case "a":
 				if m.sessionQuestions {
 					return m, nil
@@ -467,11 +488,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					if m.jump != nil {
 						key := fmt.Sprintf("%s#%d", s.Agent.Session.Session, m.sessionQuestion)
 						m.sessionJumpFor, m.sessionJump = key, "Looking for its Terminal tab."
-						jump, host, pid, session := m.jump, s.Agent.Session.Host, s.Agent.Session.PID, s.Agent.Session.Session
+						jump, agent := m.jump, s.Agent
 						cmd = func() tea.Msg {
 							ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 							defer cancel()
-							text, err := jump(ctx, host, pid, session)
+							text, err := jump(ctx, agent)
 							return jumpMsg{key: key, text: text, err: err}
 						}
 					}
@@ -742,6 +763,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.sessionJump = msg.err.Error()
 			}
 		}
+	case openMsg:
+		if msg.key == m.sessionOpenFor {
+			m.sessionOpen = msg.text
+			if msg.err != nil {
+				m.sessionOpen = msg.err.Error()
+			}
+		}
 	case previewMsg:
 		if m.mode == confirmMode && m.decision == msg.decision && m.selected < len(m.steps) && m.steps[m.selected].ItemID == msg.item {
 			m.preview = msg.text
@@ -787,7 +815,11 @@ func (m Model) View() tea.View {
 	} else if m.tab == 0 && m.hasData {
 		content = renderOverview(m.data, width, height, note)
 	} else if m.tab == 1 && m.hasData {
-		content = renderSessions(m.sessionData, m.sessionSelected, m.sessionOffset, m.sessionQuestions, m.sessionQuestion, m.sessionDetailOffset, m.sessionQuote, m.sessionJump, width, height, note)
+		opened := ""
+		if s, ok := sessionAt(m.sessionData, m.sessionSelected); ok && s.Agent.Session.Session == m.sessionOpenFor {
+			opened = m.sessionOpen
+		}
+		content = renderSessions(m.sessionData, m.sessionSelected, m.sessionOffset, m.sessionQuestions, m.sessionQuestion, m.sessionDetailOffset, m.sessionQuote, m.sessionJump, opened, width, height, note)
 	} else if m.tab == 2 && m.hasData {
 		content = renderTasks(m.taskData, m.taskSelected, m.taskProjectOffset, m.taskStepOffset, width, height, note)
 	} else if m.tab == 3 && m.hasData {

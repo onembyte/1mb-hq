@@ -27,7 +27,7 @@ func TestSessionFramesAndFacts(t *testing.T) {
 	t.Setenv("HOME", "/home/someone")
 	d := board.Sessions(sessionFeed(t))
 	for _, size := range [][2]int{{160, 46}, {80, 24}} {
-		frame := renderSessions(d, 0, 0, false, 0, 0, false, "", size[0], size[1], "live")
+		frame := renderSessions(d, 0, 0, false, 0, 0, false, "", "", size[0], size[1], "live")
 		rows := strings.Split(frame, "\n")
 		if len(rows) != size[1] {
 			t.Fatalf("%v height %d", size, len(rows))
@@ -38,13 +38,13 @@ func TestSessionFramesAndFacts(t *testing.T) {
 			}
 		}
 		plain := ansi.Strip(frame)
-		for _, want := range []string{"Sessions · 3 live", "Alpha", "2 waiting", "garden", "1 waiting", "up/down session", "enter questions", "left/right view", "a answer", "q quit"} {
+		for _, want := range []string{"Sessions · 3 live", "Alpha", "2 waiting", "garden", "1 waiting", "up/down session", "enter questions", "o open", "left/right view", "q quit"} {
 			if !strings.Contains(plain, want) {
 				t.Errorf("%v missing %q", size, want)
 			}
 		}
 		if size[0] == 160 {
-			for _, want := range []string{"Sketch the layout", "A concise card summary", "folder", "~/src/recipes", "project", "state", "sketching a page", "host", "laptop · pid 48213", "model", "gpt-6-sol", "started", "active", "now", "Edit", "2 subagents", "next wake", "changed", "+412 -88 lines", "Waiting on you · 2", "Choose the page size", "Should the page have a border?"} {
+			for _, want := range []string{"a answer", "Sketch the layout", "A concise card summary", "folder", "~/src/recipes", "project", "state", "sketching a page", "host", "laptop · pid 48213", "model", "gpt-6-sol", "started", "active", "now", "Edit", "2 subagents", "next wake", "changed", "+412 -88 lines", "Waiting on you · 2", "Choose the page size", "Should the page have a border?"} {
 				if !strings.Contains(plain, want) {
 					t.Errorf("wide missing %q", want)
 				}
@@ -161,7 +161,7 @@ func TestSessionSparseAndEmptyStates(t *testing.T) {
 	f.Agents.LiveAgents = nil
 	f.Cards = nil
 	for _, width := range []int{80, 160} {
-		frame := ansi.Strip(renderSessions(board.Sessions(f), 0, 0, false, 0, 0, false, "", width, 24, "live"))
+		frame := ansi.Strip(renderSessions(board.Sessions(f), 0, 0, false, 0, 0, false, "", "", width, 24, "live"))
 		if !strings.Contains(frame, "Sessions · 0 live") || !strings.Contains(frame, "No session is running.") || strings.Contains(frame, "Waiting on you ·") {
 			t.Errorf("empty %d: %s", width, frame)
 		}
@@ -350,8 +350,8 @@ func askedQuestion(t *testing.T, jump JumpSession) (Model, tea.Cmd) {
 
 func TestSessionAskedQuestionJumpsToItsTab(t *testing.T) {
 	var asked []string
-	jump := func(_ context.Context, host string, pid int, session string) (string, error) {
-		asked = append(asked, fmt.Sprintf("%s %d %s", host, pid, session))
+	jump := func(_ context.Context, a board.LiveAgent) (string, error) {
+		asked = append(asked, fmt.Sprintf("%s %d %s", a.Session.Host, a.Session.PID, a.Session.Session))
 		return "Brought its Terminal tab to the front.", nil
 	}
 	m, cmd := askedQuestion(t, jump)
@@ -373,7 +373,7 @@ func TestSessionAskedQuestionJumpsToItsTab(t *testing.T) {
 }
 
 func TestSessionJumpErrorShowsItsSentence(t *testing.T) {
-	jump := func(context.Context, string, int, string) (string, error) {
+	jump := func(context.Context, board.LiveAgent) (string, error) {
 		return "", fmt.Errorf("It runs on server: answer it there.")
 	}
 	m, cmd := askedQuestion(t, jump)
@@ -384,7 +384,7 @@ func TestSessionJumpErrorShowsItsSentence(t *testing.T) {
 }
 
 func TestSessionJumpResultForAnotherQuestionIsDropped(t *testing.T) {
-	jump := func(context.Context, string, int, string) (string, error) {
+	jump := func(context.Context, board.LiveAgent) (string, error) {
 		return "Brought its Terminal tab to the front.", nil
 	}
 	m, cmd := askedQuestion(t, jump)
