@@ -182,3 +182,16 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   cycle at the start, still showed there; browsers pass that point within microseconds, but a still rendering stops
   on it. Every frame now starts a hundredth of its hold early; the test checks the start, the middle of every turn
   and a millisecond either side of every change, for 2, 3, 6 and 7 frames.
+
+## 2026-12-14, step 16: the website on its own host
+
+- Ran: after the maintainer's `wrangler login`, `npx wrangler deploy` (4.172.1) from a clean checkout of `44d56b8`;
+  `curl` on every page and file at `https://1mb-hq.francomichetti.com/`; headless Chrome on the live home page; the
+  push of `master`; `gh repo edit --homepage`; the cask generated again and pushed to the tap (`9788980`), then
+  `brew audit --cask --online --strict` with `~/.homebrew/trust.json` backed up and copied back.
+- Evidence: 22 files uploaded, the custom domain attached. Every page, the sitemap, `robots.txt`, the card, the GIF,
+  the icon and the tour answer 200; an unknown path gets the site's 404 page; `launch/` and `.nojekyll` are not
+  served. Pages carry the strict policy and the other headers; `screens/*.svg` carry their own. The live page loads
+  its styles, and the tour had moved to the Sessions view, alone. The online audit reports nothing; the trust list
+  hashes as before. The maintainer's portfolio shows the site as its third live tile.
+- Left: the GitHub Pages copy at the old address still serves, its pages pointing to the new host.
