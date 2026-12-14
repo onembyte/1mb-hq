@@ -57,3 +57,13 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
 - Decisions: none.
 - Next: step 4, the v0.1.0 release.
 
+## 2026-12-13, step 4: Release v0.1.0
+
+- Ran: the tag `v0.1.0` on `1951675`; `go run ./cmd/release -version v0.1.0 -sign`; a push of the commit and the tag;
+  a GitHub release with the four archives and `SHA256SUMS`.
+- Evidence: Apple accepted the macOS binaries; a copy marked as downloaded by a browser ran with no warning and
+  `spctl` called it a notarized Developer ID binary; every binary's build info names `1951675` with no local changes;
+  the archives downloaded again from the release match `SHA256SUMS`.
+- Decisions: the maintainer's go-ahead to release.
+- Next: none in this plan.
+
