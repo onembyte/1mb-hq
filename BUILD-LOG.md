@@ -107,3 +107,21 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   gate. The README no longer says the board runs on Linux, only that the Linux builds have not been run there yet.
 - Decisions: none.
 - Next: step 8, the tour, card and GIF.
+
+## 2026-12-14, step 9: A Homebrew cask from the release's own sums
+
+- Ran: the tests first (`internal/release/cask_test.go`, `cmd/release/cask_test.go`, a fake transport, no network),
+  seen failing as undefined; the code written by Codex (gpt-6.1-sol, 79,854 tokens) in a throwaway worktree from
+  that brief and reviewed here; `go run ./cmd/release -cask v0.1.0` against the published release; on macOS arm64,
+  a copy of the tap under another name: `brew style`, `brew audit --cask --strict`, `--online`, `brew install`,
+  `hq -version`, `brew fetch --os=all --arch=all`, `brew uninstall`, `brew untap`, with `~/.homebrew/trust.json`
+  backed up before and copied back after.
+- Evidence: the cask's four digests are the release's `SHA256SUMS`. The first audit refused `conflicts_with
+  formula:` (Homebrew 7 takes only `:cask`), so the test dropped it first and the template after (D-012). Then
+  `brew style` found no offences and the strict audit passed; online, only the homepage failed (404 until Pages
+  serves the site, step 12). `brew install onembyte/hqtest/1mb-hq`, untrusted, installed it, linked
+  `/opt/homebrew/bin/hq` and printed `hq v0.1.0 (1951675076b5)`; Homebrew marked it quarantined and `spctl` accepted
+  it as a notarized Developer ID binary. The fetch checked all four archives' digests. Afterwards trust.json's
+  SHA-256 is the same as before (`05f6ab72…`), the test tap is gone and `bin/hq` with it. Linux installs are not run.
+- Decisions: D-009, D-012.
+- Next: step 8, the tour, card and GIF.

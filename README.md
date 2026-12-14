@@ -202,6 +202,9 @@ from any folder. The pictures in this README are drawn by a test; after changing
 `SHA256SUMS`, from a committed tree. Each archive holds `hq`, the README, the licence and the notices of everything
 built in. The same commit gives the same archives.
 
+`go run ./cmd/release -cask v0.1.0` prints the Homebrew cask for the tap from the published release's own
+`SHA256SUMS`; `-sums` reads a local file instead. It publishes nothing.
+
 With `-sign`, on a Mac, the macOS binaries are signed with a Developer ID Application identity from your keychain
 and sent to Apple's notary service with a stored `notarytool` profile, `1mb-hq-notary` unless `-notary-profile`
 names another. Nothing is written unless Apple accepts them. A signature carries the time it was made, so signed

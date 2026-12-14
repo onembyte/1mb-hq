@@ -110,3 +110,12 @@ Number decisions and never edit them away; a changed decision is a new entry tha
 - Why: the pictures can be made again by anyone, show exactly what the board draws, and hold nothing of anyone's.
 - Rejected: a VHS or asciinema recording, which needs a live session against a fake home and two more tools.
 - Supersedes: none
+
+## D-012: The cask declares no conflict
+
+- Who and when: the maintainer's agent, 2026-12-14
+- What: `Casks/1mb-hq.rb` has no `conflicts_with` stanza. With homebrew/core's `hq` installed, Homebrew refuses to link
+  a second `bin/hq` and says so.
+- Why: Homebrew 7 accepts only `conflicts_with cask:` in a cask, and the audit fails on `formula:`.
+- Rejected: a different binary name, which would break every instruction that says `hq`.
+- Supersedes: D-009, where it says the cask conflicts with homebrew/core's `hq`. The rest of D-009 stands.

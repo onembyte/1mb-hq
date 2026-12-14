@@ -2,9 +2,12 @@
 //
 //	go run ./cmd/release -version v0.1.0
 //	go run ./cmd/release -version v0.1.0 -sign
+//	go run ./cmd/release -cask v0.1.0 > Casks/1mb-hq.rb
+//	go run ./cmd/release -cask v0.1.0 -sums dist/v0.1.0/SHA256SUMS
 //
 // It builds macOS and Linux for arm64 and amd64 from the committed tree, with the version stamped and the build
 // paths stripped, and writes one archive per system and SHA256SUMS to dist/<version>. It publishes nothing.
+// With -cask, it prints the cask for the tap from the release's own sums and publishes nothing.
 //
 // With -sign, on a Mac, the macOS binaries are signed with a Developer ID Application identity from the keychain
 // (hardened runtime, secure timestamp) and sent to Apple's notary service with a stored notarytool profile; nothing
@@ -14,11 +17,13 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -141,11 +146,32 @@ func output(name string, args ...string) (string, error) {
 
 func main() {
 	version := flag.String("version", "", "the version to stamp, such as v0.1.0")
+	cask := flag.String("cask", "", "print the Homebrew cask for a published release, from its SHA256SUMS")
+	sums := flag.String("sums", "", "with -cask, read this SHA256SUMS instead of the published one")
 	out := flag.String("out", "", "the folder for the archives (default dist/<version>)")
 	signRelease := flag.Bool("sign", false, "sign the macOS binaries and have Apple notarize them (on a Mac)")
 	identity := flag.String("identity", "Developer ID Application", "the keychain identity to sign with, or a unique part of its name")
 	profile := flag.String("notary-profile", "1mb-hq-notary", "the notarytool keychain profile to send with")
 	flag.Parse()
+	given := map[string]bool{}
+	flag.Visit(func(f *flag.Flag) { given[f.Name] = true })
+	if given["cask"] {
+		if given["version"] || given["sign"] {
+			fmt.Fprintln(os.Stderr, "release: -cask runs alone")
+			os.Exit(1)
+		}
+		text, err := caskFor(context.Background(), &http.Client{Timeout: 30 * time.Second}, *cask, *sums)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "release:", err)
+			os.Exit(1)
+		}
+		fmt.Print(text)
+		return
+	}
+	if given["sums"] {
+		fmt.Fprintln(os.Stderr, "release: -sums needs -cask")
+		os.Exit(1)
+	}
 	var signing *signer
 	if *signRelease {
 		signing = &signer{identity: *identity, profile: *profile}

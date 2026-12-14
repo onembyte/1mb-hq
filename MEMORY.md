@@ -23,12 +23,25 @@ Use one bullet per entry with a bold date and title, what happened, why with V, 
   category with the folder and its parent, so a clone named otherwise gets warnings. V: `check.py`. The test copies
   the project files into that layout before it runs the checker.
 
+- **2026-12-14, Homebrew 7 and the cask.** A formula cannot be named `1mb-hq` (its class would be `1mbHq`), so the
+  tap carries a cask. Homebrew 7 refuses `conflicts_with formula:` in a cask (only `:cask`). Auditing or untapping
+  an untrusted tap is refused until `brew trust`; installing by the full name (`onembyte/tap/1mb-hq`) works and
+  trusts that cask on its own. V: step 9, Homebrew 7.0.12. Test a cask in a tap under another name, back up
+  `~/.homebrew/trust.json` first and copy it back after.
+- **2026-12-14, checking a bare binary's notarization.** `spctl --assess --type execute` rejects any command-line
+  binary as "not an app"; use `spctl -a -t open --context context:primary-signature -v hq`, which says
+  "source=Notarized Developer ID". V: step 5.
+
 ## Preferences
 
 - **2026-12-04, words over symbols.** The interface uses words, not icons or emoji, and soft colours. V: `AGENTS.md`,
   the look. Keep new views the same.
 
 ## Pointers
+
+- **2026-12-14, the Homebrew cask.** `go run ./cmd/release -cask vX.Y.Z` prints `Casks/1mb-hq.rb` for
+  `onembyte/homebrew-tap` from the published `SHA256SUMS`; the tap also holds another project's formula. V:
+  `cmd/release`.
 
 - **2026-12-13, the skill's checker.** `python3 -I skill/methodical/scripts/check.py --project DIR` reports what a
   project is missing. V: `skill/methodical/`.
