@@ -64,6 +64,8 @@ type Model struct {
 	preview             string
 	sessionJump         string
 	sessionJumpFor      string
+	sessionOpen         string
+	sessionOpenFor      string
 	answerFromSession   bool
 	data                board.OverviewData
 	taskData            board.TasksData
@@ -125,6 +127,11 @@ type jumpMsg struct {
 	text string
 	err  error
 }
+type openMsg struct {
+	key  string
+	text string
+	err  error
+}
 type startMsg struct {
 	key, text string
 	err       error
@@ -165,7 +172,7 @@ func (m *Model) confirm(decision string) tea.Cmd {
 	}
 }
 
-// WithJump lets enter on a question a session asked in its chat bring that session forward.
+// WithJump lets enter on a chat question and o in Sessions bring the session forward.
 func (m Model) WithJump(jump JumpSession) Model {
 	m.jump = jump
 	return m
@@ -440,6 +447,20 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if m.tab == 1 {
 			switch msg.String() {
+			case "o":
+				s, ok := sessionAt(m.sessionData, m.sessionSelected)
+				if m.jump == nil || !ok {
+					return m, nil
+				}
+				key := s.Agent.Session.Session
+				m.sessionOpenFor, m.sessionOpen = key, "Looking for its terminal."
+				jump, agent := m.jump, s.Agent
+				return m, func() tea.Msg {
+					ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+					defer cancel()
+					text, err := jump(ctx, agent)
+					return openMsg{key: key, text: text, err: err}
+				}
 			case "a":
 				if m.sessionQuestions {
 					return m, nil
@@ -780,6 +801,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.sessionJump = msg.err.Error()
 			}
 		}
+	case openMsg:
+		if msg.key == m.sessionOpenFor {
+			m.sessionOpen = msg.text
+			if msg.err != nil {
+				m.sessionOpen = msg.err.Error()
+			}
+		}
 	case startMsg:
 		if msg.key == m.projectOpenFor {
 			m.projectOpen = msg.text
@@ -832,7 +860,11 @@ func (m Model) View() tea.View {
 	} else if m.tab == 0 && m.hasData {
 		content = renderOverview(m.data, width, height, note)
 	} else if m.tab == 1 && m.hasData {
-		content = renderSessions(m.sessionData, m.sessionSelected, m.sessionOffset, m.sessionQuestions, m.sessionQuestion, m.sessionDetailOffset, m.sessionQuote, m.sessionJump, width, height, note)
+		opened := ""
+		if s, ok := sessionAt(m.sessionData, m.sessionSelected); ok && s.Agent.Session.Session == m.sessionOpenFor {
+			opened = m.sessionOpen
+		}
+		content = renderSessions(m.sessionData, m.sessionSelected, m.sessionOffset, m.sessionQuestions, m.sessionQuestion, m.sessionDetailOffset, m.sessionQuote, m.sessionJump, opened, width, height, note)
 	} else if m.tab == 2 && m.hasData {
 		content = renderTasks(m.taskData, m.taskSelected, m.taskProjectOffset, m.taskStepOffset, width, height, note)
 	} else if m.tab == 3 && m.hasData {

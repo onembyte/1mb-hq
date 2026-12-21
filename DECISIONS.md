@@ -175,3 +175,11 @@ Number decisions and never edit them away; a changed decision is a new entry tha
   terminal, which would end the board.
 - Supersedes: D-015. What it left behind stays: the jump takes the whole session, Codex sessions carry the pid that
   holds their lock, and the jump's sentences no longer say "answer it there".
+
+## D-017: `o` in Sessions as well
+
+- Who and when: the maintainer, 2026-12-20, on the Sessions view ("here in session we have to add the o, to open that specific session"); their agent for the details
+- What: `o` in Sessions brings the selected session forward where it already runs, as D-015 built it: its own Terminal tab to the front, a Claude Code session in the background in a new window with `claude attach`, a Codex thread found by the process that holds its lock, and a sentence when it runs elsewhere or without a terminal. `o` in Projects keeps starting a new session (D-016). The board still never types into a session.
+- Why: the maintainer wants to reach a running session from the list of sessions, not only start a new one from a project.
+- Rejected: resuming the session in a new window (two processes on one conversation, as D-015 said).
+- Supersedes: D-016's rejection of `o` in Sessions; the rest of D-016 stands.

@@ -47,6 +47,7 @@
   <section>
     <h2>Which threads are open</h2>
     <p>The board runs <code>lsof</code> on <code>~/.codex/thread-writer-locks</code> to see which threads a running process holds. Without <code>lsof</code>, a thread that moved in the last five minutes counts as open.</p>
+    <p>In Sessions, <kbd>o</kbd> brings an open thread's Terminal tab to the front, found through the process that holds its lock. A thread with no terminal, or with no lock to go by, is named instead.</p>
     <p>To start a new thread, press <kbd>o</kbd> on a project in Projects, then <kbd>x</kbd>. Codex starts in the project's folder, in a new Terminal window.</p>
   </section>
   <section>

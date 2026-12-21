@@ -225,3 +225,16 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   Sessions view and its picture are identical to before step 17.
 - Not verified: `o` then `c` or `x` in the real board, which opens a Terminal window and starts an agent on the
   maintainer's screen; left for the maintainer to try.
+
+## 2026-12-20, step 19: `o` in Sessions as well
+
+- Ran: the maintainer asked for `o` in Sessions again (D-017), beside `o` in Projects. Step 17's tests came back first
+  (`internal/ui/open_test.go` as it was, and the two Sessions frame cases) and failed; then step 17's key, its sentence
+  row and its bar came back as they were, written here, since step 18 had kept the jump itself. The pictures, the
+  site and `demo.gif` redrawn; the README and the Claude Code and Codex guides name `o` in both views. The privacy page
+  already names what the jump runs.
+- Evidence: `go test ./...` with the maintainer's private words, `go vet`, `gofmt` and `git diff --check` clean.
+  Projects' `o` tests unchanged and passing.
+- Not verified: `o` pressed in the real board, which brings a Terminal tab forward on the maintainer's screen; left
+  for the maintainer to try. Not pushed: the repo is three commits ahead of GitHub (steps 17 to 19), and a push needs
+  the maintainer's yes.

@@ -73,7 +73,11 @@ func (m *Model) moveSession(delta int) {
 	if m.sessionData.Count == 0 {
 		return
 	}
-	m.sessionSelected = max(0, min(m.sessionData.Count-1, m.sessionSelected+delta))
+	selected := max(0, min(m.sessionData.Count-1, m.sessionSelected+delta))
+	if selected != m.sessionSelected {
+		m.sessionOpen, m.sessionOpenFor = "", ""
+	}
+	m.sessionSelected = selected
 	m.sessionQuestion = 0
 	m.sessionDetailOffset = 0
 	m.sessionQuote = false
@@ -331,17 +335,28 @@ func sessionStatus(width int, note string, questions bool) string {
 	if width >= 140 {
 		parts = append(parts, segment{" " + note + "  ", "muted", "bar_bg"})
 	}
-	keys := [][2]string{{"up/down", "session"}, {"enter", "questions"}, {"left/right", "view"}, {"a", "answer"}, {"q", "quit"}}
+	// Where the bar does not fit, one key gives way, never the arrows: a in the list, since it works from every view and
+	// Overview names it; o in the questions, since enter on a chat question makes the same jump.
+	keys := [][2]string{{"up/down", "session"}, {"enter", "questions"}, {"o", "open"}, {"left/right", "view"}, {"a", "answer"}, {"q", "quit"}}
+	optional := "a"
 	if questions {
-		keys = [][2]string{{"up/down", "question"}, {"enter", "answer"}, {"esc", "sessions"}, {"left/right", "view"}, {"q", "quit"}}
+		keys = [][2]string{{"up/down", "question"}, {"enter", "answer"}, {"o", "open"}, {"esc", "sessions"}, {"left/right", "view"}, {"q", "quit"}}
+		optional = "o"
+	}
+	barWidth := lineWidth(parts)
+	for _, pair := range keys {
+		barWidth += ansi.StringWidth(pair[0]) + ansi.StringWidth(pair[1]) + 4
 	}
 	for _, pair := range keys {
+		if barWidth > width && pair[0] == optional {
+			continue
+		}
 		parts = append(parts, segment{" " + pair[0] + " ", "title", "bar_bg"}, segment{pair[1] + "  ", "muted", "bar_bg"})
 	}
 	return fit(parts, width, "bar_bg")
 }
 
-func renderSessions(d board.SessionsData, selected, offset int, questions bool, question, detailOffset int, quote bool, jump string, width, height int, note string) string {
+func renderSessions(d board.SessionsData, selected, offset int, questions bool, question, detailOffset int, quote bool, jump, opened string, width, height int, note string) string {
 	if width <= 0 || height <= 0 {
 		return ""
 	}
@@ -424,7 +439,11 @@ func renderSessions(d board.SessionsData, selected, offset int, questions bool, 
 	} else {
 		rows = append(rows, leftBox...)
 	}
-	rows = append(rows, fit(nil, width, ""), sessionStatus(width, note, questions))
+	var openedRow line
+	if opened != "" {
+		openedRow = line{seg(" "+opened, "muted")}
+	}
+	rows = append(rows, fit(openedRow, width, ""), sessionStatus(width, note, questions))
 	if len(rows) > height {
 		rows = rows[:height]
 	}
