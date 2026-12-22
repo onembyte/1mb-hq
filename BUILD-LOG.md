@@ -305,3 +305,13 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   about 60 MB, small enough to hold in memory without a database; the system's `trash` command is there and puts
   files where Finder can put them back.
 - Not verified: Linux, which has no `trash` command; step 26 decides what `d` says there.
+
+## 2026-12-22, step 21: pushed, and the website deployed
+
+- Ran, on the maintainer's yes for each: `git push` of `1b2a7d9` alone; `npx wrangler deploy` (4.172.1) from a clean
+  checkout of it; every page and file compared with `docs/`.
+- Evidence: two files uploaded, the privacy page and the Claude Code guide, and both show the new lines; every address
+  answers 200, an unknown path and `launch/` 404. The version before was `4f6f5c55`, this one is `e2da2f48`.
+- Found: Cloudflare adds its bot-detection script to the end of every HTML page; the site's content policy allows no
+  script, so browsers refuse it. The privacy page still says GitHub Pages serves the website (Cloudflare does since
+  step 16). Both left for the maintainer.
