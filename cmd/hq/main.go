@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime/debug"
 	"strconv"
 	"strings"
@@ -16,6 +17,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/onembyte/1mb-hq/internal/board"
+	"github.com/onembyte/1mb-hq/internal/claudecode"
 	"github.com/onembyte/1mb-hq/internal/local"
 	"github.com/onembyte/1mb-hq/internal/source"
 	"github.com/onembyte/1mb-hq/internal/terminal"
@@ -81,7 +83,14 @@ type wiring struct {
 }
 
 func wire(ctx context.Context, s settings, getenv func(string) string, home string, run runner) wiring {
-	jumper := terminal.Jumper{Run: terminal.Run(run)}
+	claudeHome, _ := agentHomes(getenv, home)
+	jumper := terminal.Jumper{Run: terminal.Run(run), Page: func(pid int) string {
+		record, err := os.ReadFile(filepath.Join(claudeHome, "sessions", strconv.Itoa(pid)+".json"))
+		if err != nil {
+			return ""
+		}
+		return claudecode.RemotePage(record, pid)
+	}}
 	var w wiring
 	if s.url != "" {
 		w.host = s.host

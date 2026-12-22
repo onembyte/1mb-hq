@@ -1,4 +1,5 @@
-// Package terminal brings a live session's Terminal tab to the front.
+// Package terminal brings a live session's Terminal tab to the front, or opens the claude.ai page of one without a
+// terminal.
 // When the person asks, it also opens a new Terminal window that starts Claude Code or Codex in a project's folder.
 // It never types into a running session or sends one a message. Every value reaches AppleScript as an argument,
 // never pasted into a script.
@@ -26,10 +27,12 @@ type Session struct {
 	PID              int
 }
 
-// Jumper finds sessions on this computer; Host is the name the board gives this computer's sessions.
+// Jumper finds sessions on this computer; Host is the name the board gives this computer's sessions. Page gives the
+// claude.ai address of the Claude Code session with that pid, empty when it has none; it may be nil.
 type Jumper struct {
 	Host string
 	Run  Run
+	Page func(pid int) string
 }
 
 var (
@@ -123,7 +126,10 @@ func (j Jumper) Jump(ctx context.Context, s Session) (string, error) {
 		if s.Engine == "Codex" {
 			return "", errors.New("It runs without a terminal, so there is no tab to bring forward.")
 		}
-		return j.attach(ctx, s.PID, s.ID)
+		if id := j.attachable(ctx, s.PID, s.ID); id != "" {
+			return j.attach(ctx, id)
+		}
+		return j.openPage(ctx, s.PID)
 	}
 	if !ttyName.MatchString(tty) {
 		return "", errors.New("Its terminal is not one the board can find.")
@@ -138,11 +144,11 @@ func (j Jumper) Jump(ctx context.Context, s Session) (string, error) {
 	return "Brought its Terminal tab to the front.", nil
 }
 
-func (j Jumper) attach(ctx context.Context, pid int, session string) (string, error) {
-	missing := errors.New("It runs in the background and Claude Code does not list it: open it with claude attach.")
+// attachable is the id claude attach takes for a background session, empty when Claude Code gives it none.
+func (j Jumper) attachable(ctx context.Context, pid int, session string) string {
 	out, err := j.Run(ctx, "claude", "agents", "--json")
 	if err != nil {
-		return "", missing
+		return ""
 	}
 	var listed []struct {
 		ID        string `json:"id"`
@@ -150,22 +156,39 @@ func (j Jumper) attach(ctx context.Context, pid int, session string) (string, er
 		PID       int    `json:"pid"`
 	}
 	if json.Unmarshal(out, &listed) != nil {
-		return "", missing
+		return ""
 	}
-	id := ""
 	for _, s := range listed {
 		if (session != "" && s.SessionID == session) || s.PID == pid {
-			id = s.ID
-			break
+			if attachID.MatchString(s.ID) {
+				return s.ID
+			}
+			return ""
 		}
 	}
-	if !attachID.MatchString(id) {
-		return "", missing
-	}
+	return ""
+}
+
+func (j Jumper) attach(ctx context.Context, id string) (string, error) {
 	if _, err := j.osascript(ctx, attachScript, id); err != nil {
 		return "", err
 	}
 	return "Opened it in a new Terminal window with claude attach.", nil
+}
+
+// openPage opens a session a Remote Control server runs where it is used: its page on claude.ai.
+func (j Jumper) openPage(ctx context.Context, pid int) (string, error) {
+	page := ""
+	if j.Page != nil {
+		page = j.Page(pid)
+	}
+	if page == "" {
+		return "", errors.New("It runs in the background and Claude Code does not list it: open it with claude attach.")
+	}
+	if _, err := j.Run(ctx, "open", page); err != nil {
+		return "", fmt.Errorf("It has no terminal: open %s in a browser.", page)
+	}
+	return "It has no terminal, so its page on claude.ai was opened.", nil
 }
 
 func (j Jumper) osascript(ctx context.Context, script []string, args ...string) ([]byte, error) {

@@ -193,3 +193,15 @@ Number decisions and never edit them away; a changed decision is a new entry tha
 - Why: the server often runs on the same computer as the board, where the projects are.
 - Rejected: none.
 - Supersedes: D-016, where it says a project read from a board server has no folder. The rest of D-016 stands.
+
+## D-019: `o` opens a session without a terminal on claude.ai
+
+- Who and when: the maintainer, 2026-12-22, when `o` on a session run by `claude remote-control` told them to use
+  `claude attach` ("i tryed to open that and it did not open it", "fix that"); their agent for the details
+- What: a Claude Code session with no terminal, and no id for `claude attach`, opens at its page on claude.ai, in the
+  browser. The address comes from `bridgeSessionId` in Claude Code's own session record, and only a plain session id
+  is used. When the page cannot be opened, the sentence gives the address.
+- Why: `claude remote-control` runs its sessions without a terminal and Claude Code gives them no attach id, so the old
+  sentence named a command that cannot work. claude.ai is where such a session is used.
+- Rejected: `claude --resume` in a new window, which would put two processes on one conversation (D-015).
+- Supersedes: D-017, where it opens every background session with `claude attach`. The rest of D-017 stands.

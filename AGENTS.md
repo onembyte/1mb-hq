@@ -21,7 +21,8 @@ socket, and HTTP goes through a fake transport.
 - `internal/methodical`: reads the skill's files (the step table in `PLAN.md`, `project.yaml`, `DECISIONS.md`) and
   writes an answer as the next decision.
 - `internal/claudecode`, `internal/codex`, `internal/gitstate`, `internal/budget`: one reader each.
-- `internal/terminal`: brings a session's Terminal tab to the front; it never types into a session.
+- `internal/terminal`: brings a session's Terminal tab to the front, or opens the claude.ai page of one without a
+  terminal; it never types into a session.
 - `internal/ui`: presentation, the Bubble Tea model and the Lip Gloss styles.
 - `internal/shot`: draws a frame as SVG for the README's pictures.
 - `internal/site`: draws the website in `docs/` from `site/`; `go test ./internal/site -update` rebuilds it.

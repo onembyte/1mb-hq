@@ -127,3 +127,22 @@ func TestFoldCountsSidechainTurnsForASubagent(t *testing.T) {
 		t.Fatalf("turns %d side %d", got.Turns, got.Side)
 	}
 }
+
+func TestRemotePageIsTheSessionsPlaceOnClaudeAI(t *testing.T) {
+	if got := RemotePage([]byte(`{"pid":4936,"bridgeSessionId":"session_01AbC9"}`), 4936); got != "https://claude.ai/code/session_01AbC9" {
+		t.Fatalf("got %q", got)
+	}
+	for name, record := range map[string]string{
+		"not under Remote Control": `{"pid":4936}`,
+		"another process":          `{"pid":7,"bridgeSessionId":"session_01AbC9"}`,
+		"a path":                   `{"pid":4936,"bridgeSessionId":"session_01/../../x"}`,
+		"a query":                  `{"pid":4936,"bridgeSessionId":"session_01?x=1"}`,
+		"another address":          `{"pid":4936,"bridgeSessionId":"https://example.com"}`,
+		"a line break":             `{"pid":4936,"bridgeSessionId":"session_01\n"}`,
+		"not json":                 `session_01AbC9`,
+	} {
+		if got := RemotePage([]byte(record), 4936); got != "" {
+			t.Errorf("%s: got %q", name, got)
+		}
+	}
+}

@@ -287,3 +287,12 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   `SHA256SUMS`; the strict audit passed; pkg.go.dev reads v0.1.1 as MIT and shows its documentation. Homebrew's trust
   list is as it was. The commit after the tag (`cc99f73`, `o` on Linux) waits for the next release.
 - Not verified: the cask on Linux; pkg.go.dev's unversioned page still showed v0.1.0 minutes after.
+
+## 2026-12-22, step 21: `o` opens a session without a terminal on claude.ai
+
+- Ran: tests first, then the fix: `terminal.Jumper` takes the page of a pid, `claudecode.RemotePage` reads it from the
+  session's own record, `cmd/hq` joins them for both sources. The README, the Claude Code guide, the privacy page, the
+  launch kit and `AGENTS.md` say it; D-019 records it. `go vet ./...` and `go test ./...`.
+- Evidence: all packages pass; on the maintainer's computer the jump for a real session run by `claude remote-control`
+  ran `ps`, `claude agents --json` and `open` with its claude.ai address, and `open` succeeded.
+- Not verified: Linux, where there is no `open`, so the sentence gives the address (tested with a fake).

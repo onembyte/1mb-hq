@@ -188,6 +188,60 @@ func TestJumpBringsACodexTabForward(t *testing.T) {
 	}
 }
 
+const serverRun = `[{"id":null,"sessionId":"abc","pid":51234,"kind":"interactive","status":"idle"}]`
+
+func withPage(f *fake, page string) Jumper {
+	j := jumper(f)
+	j.Page = func(pid int) string {
+		if pid != 51234 {
+			return ""
+		}
+		return page
+	}
+	return j
+}
+
+// A session a Remote Control server runs has no terminal and no id to attach to; it is used on claude.ai.
+func TestJumpOpensTheClaudePageOfASessionRunByRemoteControl(t *testing.T) {
+	const page = "https://claude.ai/code/session_01AbC"
+	for name, claude := range map[string]string{"listed without an id": serverRun, "not listed": `[]`, "no answer": ``} {
+		f := &fake{replies: map[string]string{"ps": "??\n", "claude": claude}}
+		text, err := withPage(f, page).Jump(context.Background(), Session{Host: "laptop", PID: 51234, ID: "abc"})
+		if err != nil || text != "It has no terminal, so its page on claude.ai was opened." {
+			t.Fatalf("%s: got %q, %v", name, text, err)
+		}
+		if c := f.ran("open"); len(c) != 1 || strings.Join(c[0].args, " ") != page || len(f.ran("osascript")) != 0 {
+			t.Fatalf("%s: calls %v", name, f.calls)
+		}
+	}
+}
+
+func TestJumpPrefersAttachToTheClaudePage(t *testing.T) {
+	f := &fake{replies: map[string]string{"ps": "??", "claude": `[{"id":"k3x9q2","sessionId":"abc","pid":51234}]`}}
+	text, err := withPage(f, "https://claude.ai/code/session_01AbC").Jump(context.Background(), Session{Host: "laptop", PID: 51234, ID: "abc"})
+	if err != nil || text != "Opened it in a new Terminal window with claude attach." || len(f.ran("open")) != 0 {
+		t.Fatalf("got %q, %v, calls %v", text, err, f.calls)
+	}
+}
+
+func TestJumpNamesTheClaudePageItCannotOpen(t *testing.T) {
+	const page = "https://claude.ai/code/session_01AbC"
+	for name, fail := range map[string]error{"no open command": notInstalled(t), "open refuses": errors.New("exit status 1")} {
+		f := &fake{replies: map[string]string{"ps": "?", "claude": serverRun}, fails: map[string]error{"open": fail}}
+		text, err := withPage(f, page).Jump(context.Background(), Session{Host: "laptop", PID: 51234, ID: "abc"})
+		if err == nil || err.Error() != "It has no terminal: open "+page+" in a browser." || text != "" {
+			t.Errorf("%s: got %q, %v", name, text, err)
+		}
+	}
+}
+
+func TestJumpNeverAsksForAPageWhenTheSessionHasATerminal(t *testing.T) {
+	f := &fake{replies: map[string]string{"ps": "ttys009", "osascript": "found"}}
+	if _, err := withPage(f, "https://claude.ai/code/session_01AbC").Jump(context.Background(), Session{Host: "laptop", PID: 51234, ID: "abc"}); err != nil || len(f.ran("open")) != 0 {
+		t.Fatalf("got %v, calls %v", err, f.calls)
+	}
+}
+
 // Codex has no attach: a thread whose process has no terminal says so, and Claude Code is never asked about it.
 func TestJumpTellsACodexSessionWithoutATerminal(t *testing.T) {
 	f := &fake{replies: map[string]string{"ps": "??", "claude": agents}}

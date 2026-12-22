@@ -394,6 +394,21 @@ func ParseSession(data []byte) (Session, bool) {
 	return s, true
 }
 
+var remoteID = regexp.MustCompile(`\Asession_[A-Za-z0-9]{1,64}\z`)
+
+// RemotePage is the claude.ai address of the session in a ~/.claude/sessions record, empty when the record is not that
+// process's or the session is not under Remote Control.
+func RemotePage(data []byte, pid int) string {
+	var r struct {
+		PID    int    `json:"pid"`
+		Bridge string `json:"bridgeSessionId"`
+	}
+	if json.Unmarshal(data, &r) != nil || r.PID != pid || !remoteID.MatchString(r.Bridge) {
+		return ""
+	}
+	return "https://claude.ai/code/" + r.Bridge
+}
+
 func utc(ms int64) string {
 	if ms == 0 {
 		return ""

@@ -155,7 +155,8 @@ waits on you.
 
 **In Sessions:** `enter` moves to the selected session's questions and `up` and `down` select one. `enter` on a plan
 step opens it in Waiting on you. `enter` on a chat question shows its quote and brings the session's Terminal tab to
-the front; a background session opens in a new Terminal window with `claude attach`, and a session on another
+the front; a background session opens in a new Terminal window with `claude attach`; a session that `claude
+remote-control` runs has no terminal, so its page on claude.ai opens in your browser; and a session on another
 computer or outside Terminal is named instead. macOS may ask once to allow this. `esc` leaves the questions. `o`
 opens the selected session where it runs, from the list or its questions, waiting or not: the same jump, in a terminal
 of its own while the board stays in its own. A Codex thread is found through the process that holds its lock.

@@ -351,3 +351,33 @@ func TestSettingsVersion(t *testing.T) {
 		t.Errorf("%+v, %v", s, err)
 	}
 }
+
+// The jump reads the page of a session without a terminal from Claude Code's own record, with either source.
+func TestWireOpensTheClaudePageOfASessionWithoutATerminal(t *testing.T) {
+	home := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(home, ".claude", "sessions"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	record := `{"pid":4936,"sessionId":"abc","bridgeSessionId":"session_01AbC"}`
+	if err := os.WriteFile(filepath.Join(home, ".claude", "sessions", "4936.json"), []byte(record), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for name, s := range map[string]settings{"a board server": {url: "http://127.0.0.1:1", host: "laptop", frame: "80x24"}, "this computer": {host: "laptop", frame: "80x24"}} {
+		opened := ""
+		run := func(_ context.Context, name string, args ...string) ([]byte, error) {
+			switch name {
+			case "ps":
+				return []byte("??\n"), nil
+			case "open":
+				opened = strings.Join(args, " ")
+			}
+			return nil, nil
+		}
+		w := wire(context.Background(), s, func(string) string { return "" }, home, run)
+		a := board.LiveAgent{Engine: "Claude Code"}
+		a.Session.Host, a.Session.PID, a.Session.Session = "laptop", 4936, "abc"
+		if _, err := w.jump(context.Background(), a); err != nil || opened != "https://claude.ai/code/session_01AbC" {
+			t.Errorf("%s: opened %q, %v", name, opened, err)
+		}
+	}
+}
