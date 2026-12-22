@@ -296,3 +296,12 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
 - Evidence: all packages pass; on the maintainer's computer the jump for a real session run by `claude remote-control`
   ran `ps`, `claude agents --json` and `open` with its claude.ai address, and `open` succeeded.
 - Not verified: Linux, where there is no `open`, so the sentence gives the address (tested with a fake).
+
+## 2026-12-22: search, resume and cleanup planned (D-020)
+
+- Ran: the maintainer's answer recorded as D-020; the two rules in `AGENTS.md` it changes rewritten; steps 22 to 27
+  added to `PLAN.md`. No code yet.
+- Evidence: the design was measured on the maintainer's computer first: the prompt and reply text of 145 sessions is
+  about 60 MB, small enough to hold in memory without a database; the system's `trash` command is there and puts
+  files where Finder can put them back.
+- Not verified: Linux, which has no `trash` command; step 26 decides what `d` says there.

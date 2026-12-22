@@ -36,8 +36,12 @@ socket, and HTTP goes through a fake transport.
   emoji or symbol glyphs: a word says it. Soft, muted colours, from the violet palette in `internal/ui`. Box-drawing
   borders and bar marks are fine.
 - The board reads. It writes one thing, an answer appended to a project's `DECISIONS.md`, and never rewrites that
-  file. It sends nothing anywhere and opens no port.
-- A session's prompts, replies and tool input or output never reach the screen.
+  file. It moves one thing: a project's old Claude Code sessions, to the Trash, from `d` in that project's details and
+  only after the person types the word delete (D-020). It sends nothing anywhere and opens no port.
+- A session's prompts and replies reach the screen only in Search and its reader (D-020): read from this computer's
+  own files and held in memory, never written to disk, a log, a cache or a crash message, never sent to a board server.
+  Tool input and output, thinking and system text never reach the screen.
+- Tests of `d` run on a made-up home folder with a fake Trash, never on a real one.
 - Nothing of anyone's ships. Fixtures and pictures use invented projects and people. `internal/shipped` fails on a
   home folder other than `someone`'s, a private network address or an e-mail address. A maintainer adds their own
   words with `HQ_PRIVATE_WORDS` (a file of words) and `HQ_PRIVATE_ROOTS` (folders of projects), both kept outside the

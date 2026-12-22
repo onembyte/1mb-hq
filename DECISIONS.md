@@ -205,3 +205,29 @@ Number decisions and never edit them away; a changed decision is a new entry tha
   sentence named a command that cannot work. claude.ai is where such a session is used.
 - Rejected: `claude --resume` in a new window, which would put two processes on one conversation (D-015).
 - Supersedes: D-017, where it opens every background session with `claude attach`. The rest of D-017 stands.
+
+## D-020: Search, resume and cleanup of old sessions, for everyone
+
+- Who and when: the maintainer, 2026-12-22, retiring a separate menu bar app that did these ("search and resume old
+  conversations should be integrated in hq app in the terminal", "clean up old sessions also needs to be able in
+  terminal app"); on where it ships: "it should be there in the app as an option same as a to answer, 1 to quit. so in
+  project details we need to add that d for delete with a reconfirmation typeing \"delete\" to confrm"
+- What: three things, as ordinary keys shown in the footer, in every build:
+  - `s` searches the prompts and replies of this computer's Claude Code sessions. The board reads the transcripts
+    itself and holds their prompt and reply text in memory, kept up to date by each file's size and modified time.
+    A result shows the session's title, project, date and a snippet; Enter opens a reader with that conversation's
+    prompts and replies, paged.
+  - `o` on a result or in the reader resumes the session: a running one is brought forward where it runs (D-017,
+    D-019), never opened twice; otherwise a new Terminal window in its folder runs `claude --resume` with its id. A
+    folder that is gone is said, not guessed.
+  - `d` in a project's details lists that project's Claude Code sessions that can go, those not running and not used
+    for 8 days, with their size, when they were last used and the total. Typing the word delete and Enter moves each
+    transcript and its folder to the Trash with the system's `trash` command; anything else cancels, and a single
+    `y` or Enter does not confirm. Running and age are checked again at that moment.
+- Why: the board already lists the sessions, so finding, resuming and clearing them belongs beside that list.
+- Rejected: shipping it off behind a setting, or in a private copy that drifts from the releases (the maintainer
+  chose everyone); a one-key confirmation (the maintainer asked for the word); deleting outright (the Trash can put a
+  session back); a command-line flag or a schedule, so that no script or agent can clear sessions; touching anything
+  outside Claude Code's projects folder, its `file-history`, or the project's own folder.
+- Supersedes: none. It changes two rules in `AGENTS.md`: prompts and replies reach the screen in Search and its
+  reader only, and the board moves a project's old sessions to the Trash from `d`.
