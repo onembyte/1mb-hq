@@ -273,3 +273,17 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   `git diff --check` clean.
 - Not verified: the board run on Linux. The sentences are tested with a fake `ps`, not Linux's own.
 - Next: the maintainer signs and notarizes v0.1.1, as above.
+
+## 2026-12-22, step 20: v0.1.1 released
+
+- Ran: the maintainer tagged `97255c3` and ran `go run ./cmd/release -version v0.1.1 -sign`. Here: the binaries'
+  build info, `codesign -dv` and `spctl` on both macOS binaries with a browser's quarantine flag; the website's
+  `Release` moved to v0.1.1 (its test failed on the new tag first); `master` and the tag pushed; the GitHub release
+  with the four archives and `SHA256SUMS`, downloaded again and checked; the website deployed; the cask from
+  `go run ./cmd/release -cask v0.1.1`, through `brew style`, `brew audit --cask --strict --online`, `brew install`
+  and `hq -version` from a copy of the tap, then pushed to `onembyte/homebrew-tap`; the Go proxy asked for v0.1.1.
+- Evidence: every binary names `97255c3` with no local changes; both macOS binaries are accepted as notarized
+  Developer ID binaries and print `hq v0.1.1 (97255c3e4546)` while quarantined; the downloaded archives match
+  `SHA256SUMS`; the strict audit passed; pkg.go.dev reads v0.1.1 as MIT and shows its documentation. Homebrew's trust
+  list is as it was. The commit after the tag (`cc99f73`, `o` on Linux) waits for the next release.
+- Not verified: the cask on Linux; pkg.go.dev's unversioned page still showed v0.1.0 minutes after.
