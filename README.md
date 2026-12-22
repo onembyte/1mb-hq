@@ -164,8 +164,8 @@ of its own while the board stays in its own. A Codex thread is found through the
 manifest. `/` searches the category and name as you type; `enter` keeps the search and `esc` clears it. Filters and
 searches stay when you visit another view and come back. `o` opens a session on the selected project, from the list
 or its details: `c` starts Claude Code and `x` starts Codex in the project's folder, in a new Terminal window on
-macOS, and `esc` cancels. The board stays in its own terminal. A project read from a board server has no folder on
-this computer, and says so.
+macOS, and `esc` cancels. The board stays in its own terminal. A project read from a board server opens too when the
+server names its folder and that folder is on this computer; if not, the board says so.
 
 ## Claude Code's limits
 

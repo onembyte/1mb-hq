@@ -2,7 +2,8 @@ package board
 
 import "testing"
 
-// A project's folder comes from this computer's files only; the view keeps it so o in Projects can open a session there.
+// A project's folder comes from this computer's files, or from a board server that names it; the view keeps it so o in
+// Projects can open a session there.
 func TestProjectsKeepTheirFolder(t *testing.T) {
 	f := Feed{ProjectsView: &ProjectsView{Rows: []ProjectRow{
 		{Project: "tools/notes", Category: "tools", Name: "notes", Folder: "/home/someone/src/notes"},

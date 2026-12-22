@@ -3,6 +3,7 @@ package terminal
 import (
 	"context"
 	"errors"
+	"os/exec"
 	"strings"
 	"testing"
 )
@@ -85,7 +86,7 @@ func TestJumpRefusesWithoutRunningAnything(t *testing.T) {
 		want string
 	}{
 		"another host": {"server", 4936, "It runs on server, not on this computer."},
-		"no pid":       {"laptop", 0, "It has no process on this Mac to find."},
+		"no pid":       {"laptop", 0, "It has no process on this computer to find."},
 	} {
 		f := &fake{}
 		text, err := jumper(f).Jump(context.Background(), Session{Host: tc.host, PID: tc.pid, ID: "abc"})
@@ -246,5 +247,46 @@ func TestStartWhenTerminalRefuses(t *testing.T) {
 	_, err := jumper(f).Start(context.Background(), "/home/someone/src/notes", "Codex")
 	if err == nil || err.Error() != "Terminal did not answer: macOS may need you to allow Automation for Terminal." {
 		t.Fatalf("got %v", err)
+	}
+}
+
+// notInstalled is the error os/exec gives for a program this computer does not have, as Linux has no osascript.
+func notInstalled(t *testing.T) error {
+	t.Helper()
+	_, err := exec.Command("no-such-program-1mb-hq").Output()
+	if err == nil {
+		t.Fatal("no-such-program-1mb-hq ran")
+	}
+	return err
+}
+
+const macOnly = "The board opens and finds Terminal windows on macOS only."
+
+// The archives and the cask install on Linux too, where there is no Terminal app: o says so, and never sends the
+// person to a macOS permission.
+func TestStartWithoutTheTerminalAppSaysSo(t *testing.T) {
+	f := &fake{fails: map[string]error{"osascript": notInstalled(t)}}
+	text, err := jumper(f).Start(context.Background(), "/home/someone/src/notes", "Claude Code")
+	if err == nil || err.Error() != macOnly || text != "" {
+		t.Fatalf("got %q, %v", text, err)
+	}
+}
+
+// Linux's ps names a terminal pts/3 or tty1, and prints one question mark for a process without one.
+func TestJumpWithoutTheTerminalAppSaysSo(t *testing.T) {
+	for name, tc := range map[string]struct{ engine, tty, want string }{
+		"a terminal window":            {"Claude Code", "pts/3\n", macOnly},
+		"a Codex terminal window":      {"Codex", "pts/12\n", macOnly},
+		"the console":                  {"Claude Code", "tty1\n", macOnly},
+		"a background session":         {"Claude Code", "?\n", macOnly},
+		"a Codex without a terminal":   {"Codex", "?\n", "It runs without a terminal, so there is no tab to bring forward."},
+		"a terminal with an odd name":  {"Claude Code", "pts/3; say hi\n", "Its terminal is not one the board can find."},
+		"a terminal outside its place": {"Claude Code", "pts/../3\n", "Its terminal is not one the board can find."},
+	} {
+		f := &fake{replies: map[string]string{"ps": tc.tty, "claude": agents}, fails: map[string]error{"osascript": notInstalled(t)}}
+		text, err := jumper(f).Jump(context.Background(), Session{Engine: tc.engine, Host: "laptop", PID: 4936, ID: "abc"})
+		if err == nil || err.Error() != tc.want || text != "" {
+			t.Errorf("%s: got %q, %v, want %q", name, text, err, tc.want)
+		}
 	}
 }

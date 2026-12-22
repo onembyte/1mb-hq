@@ -183,3 +183,13 @@ Number decisions and never edit them away; a changed decision is a new entry tha
 - Why: the maintainer wants to reach a running session from the list of sessions, not only start a new one from a project.
 - Rejected: resuming the session in a new window (two processes on one conversation, as D-015 said).
 - Supersedes: D-016's rejection of `o` in Sessions; the rest of D-016 stands.
+
+## D-018: A board server may name a project's folder
+
+- Who and when: the maintainer, 2026-12-17, when every project read from their server said its folder was not on this
+  computer; written down by their agent on 2026-12-22
+- What: a project row from a board server may carry `folder`, an absolute path. `o` in Projects starts the agent there
+  when that folder exists on this computer, and says it is not here otherwise.
+- Why: the server often runs on the same computer as the board, where the projects are.
+- Rejected: none.
+- Supersedes: D-016, where it says a project read from a board server has no folder. The rest of D-016 stands.

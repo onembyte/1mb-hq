@@ -259,3 +259,17 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
 - Evidence: `go test ./...` with the maintainer's private words, `gofmt` and `git diff --check` clean; no sideways
   scroll on either page at either width.
 - Next: ships with v0.1.1, since v0.1.0 itself starts no agent.
+
+## 2026-12-22, step 20: what `o` says without the macOS Terminal
+
+- Ran: the archives and the cask install on Linux, where `o` on a project ran `osascript`, found none, and told the
+  person that macOS may need a permission. Failing tests first (`TestStartWithoutTheTerminalAppSaysSo` and
+  `TestJumpWithoutTheTerminalAppSaysSo`, with the error `os/exec` gives for a missing program), then the fix: without
+  `osascript` the board says it opens and finds Terminal windows on macOS only; `pts/3`, `tty1` and Linux's single
+  question mark from `ps` are understood; a session without a process says "this computer", not "this Mac". The
+  README's sentence on projects from a board server follows what the board does since the server names their folder
+  (D-018).
+- Evidence: `go test ./...` with the maintainer's private words, `gofmt`, `go vet` for macOS and for Linux, and
+  `git diff --check` clean.
+- Not verified: the board run on Linux. The sentences are tested with a fake `ps`, not Linux's own.
+- Next: the maintainer signs and notarizes v0.1.1, as above.

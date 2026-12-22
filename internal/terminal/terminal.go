@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -32,7 +33,7 @@ type Jumper struct {
 }
 
 var (
-	ttyName  = regexp.MustCompile(`^ttys?[0-9]+$`)
+	ttyName  = regexp.MustCompile(`^(ttys?|pts/)[0-9]+$`) // ttys009 on macOS; pts/3 or tty1 on Linux
 	attachID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 )
 
@@ -111,14 +112,14 @@ func (j Jumper) Jump(ctx context.Context, s Session) (string, error) {
 		return "", fmt.Errorf("It runs on %s, not on this computer.", s.Host)
 	}
 	if s.PID <= 0 {
-		return "", errors.New("It has no process on this Mac to find.")
+		return "", errors.New("It has no process on this computer to find.")
 	}
 	out, err := j.Run(ctx, "ps", "-o", "tty=", "-p", strconv.Itoa(s.PID))
 	tty := strings.TrimSpace(string(out))
 	if err != nil || tty == "" {
 		return "", errors.New("It is no longer running.")
 	}
-	if tty == "??" {
+	if tty == "??" || tty == "?" { // no terminal: macOS's ps prints two marks, Linux's one
 		if s.Engine == "Codex" {
 			return "", errors.New("It runs without a terminal, so there is no tab to bring forward.")
 		}
@@ -173,6 +174,9 @@ func (j Jumper) osascript(ctx context.Context, script []string, args ...string) 
 		commandArgs = append(commandArgs, "-e", l)
 	}
 	out, err := j.Run(ctx, "osascript", append(commandArgs, args...)...)
+	if errors.Is(err, exec.ErrNotFound) { // Linux has no osascript, and no Terminal app to ask
+		return nil, errors.New("The board opens and finds Terminal windows on macOS only.")
+	}
 	if err != nil {
 		return nil, errors.New("Terminal did not answer: macOS may need you to allow Automation for Terminal.")
 	}

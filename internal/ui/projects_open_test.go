@@ -157,7 +157,7 @@ func TestProjectsBarNamesOpen(t *testing.T) {
 	}
 }
 
-// A project read from a board server has no folder here: o says so at once instead of offering a choice.
+// A project whose folder nobody named, as a board server may leave it: o says so at once instead of offering a choice.
 func TestOpenInProjectsWithoutAFolder(t *testing.T) {
 	called := false
 	start := func(context.Context, string, string) (string, error) { called = true; return "", nil }
