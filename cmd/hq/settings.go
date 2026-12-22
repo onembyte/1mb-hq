@@ -31,6 +31,10 @@ const (
 func parseSettings(args []string, getenv func(string) string, cwd, home string, output io.Writer) (settings, error) {
 	flags := flag.NewFlagSet("hq", flag.ContinueOnError)
 	flags.SetOutput(output)
+	flags.Usage = func() {
+		fmt.Fprintln(output, "hq opens the board; hq update gets the newest version. The options:")
+		flags.PrintDefaults()
+	}
 	url := flags.String("url", getenv("HQ_URL"), "a board server, such as http://localhost:8080 (default $HQ_URL); "+
 		"without one, the board reads this computer's files")
 	host := flags.String("host", strings.TrimSpace(getenv("HQ_HOST")), "the name a board server gives this computer's sessions (default $HQ_HOST, else this computer's name)")

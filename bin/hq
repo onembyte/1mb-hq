@@ -2,6 +2,7 @@
 # hq: the 1mb-hq board in the terminal, from any folder of a source checkout.
 #   hq                  opens the terminal board
 #   hq -flag ...        opens it with those flags, e.g. hq -every 5s, hq -url http://localhost:8080
+#   hq update           takes the clone's new commits from its remote and rebuilds the board
 #   hq <command> ...    with HQ_CLI set, runs that tool instead, e.g. HQ_CLI=/path/to/tool hq report
 # The board app is rebuilt first when its Go code is newer than the built app.
 set -euo pipefail
@@ -15,6 +16,45 @@ repo="$(cd "$(dirname "$self")/.." && pwd)"
 app="$repo/hq"
 cli="${HQ_CLI:-}"
 
+build() {
+  if [ ! -x "$app" ] || [ -n "$(find "$repo/cmd" "$repo/internal" "$repo/go.mod" "$repo/go.sum" -type f -newer "$app" 2>/dev/null | head -1)" ]; then
+    (cd "$repo" && GOTOOLCHAIN=local go build -o "$app" ./cmd/hq) >&2
+  fi
+}
+
+# update takes the remote's new commits only when they follow this clone's own: it never merges, and git refuses to
+# write over an uncommitted edit. Commits not pushed yet stay as they are.
+update() {
+  export GIT_TERMINAL_PROMPT=0
+  local before after
+  before="$(git -C "$repo" rev-parse HEAD)"
+  if ! git -C "$repo" fetch --quiet; then
+    echo "hq: could not read the clone's remote. Nothing was changed." >&2
+    exit 1
+  fi
+  if ! git -C "$repo" merge --ff-only --quiet '@{upstream}'; then
+    echo "hq: the new commits do not go on top of this clone as it is. Nothing was changed: see git status in $repo" >&2
+    exit 1
+  fi
+  after="$(git -C "$repo" rev-parse HEAD)"
+  build
+  if [ "$before" = "$after" ]; then
+    echo "This is the newest version: $("$app" -version)"
+  else
+    echo "Updated to $("$app" -version)"
+  fi
+  echo "If a board is open, quit it with q and start it again."
+  exit 0 # an update can replace this file, so nothing after this line is read
+}
+
+if [ "${1:-}" = update ]; then
+  if [ $# -gt 1 ]; then
+    echo "hq: hq update takes nothing after it" >&2
+    exit 2
+  fi
+  update
+fi
+
 if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then
   if [ -z "$cli" ]; then
     echo "hq: unknown command '$1'; run hq -h for the flags" >&2
@@ -23,7 +63,5 @@ if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then
   exec "$cli" "$@"
 fi
 
-if [ ! -x "$app" ] || [ -n "$(find "$repo/cmd" "$repo/internal" "$repo/go.mod" "$repo/go.sum" -type f -newer "$app" 2>/dev/null | head -1)" ]; then
-  (cd "$repo" && GOTOOLCHAIN=local go build -o "$app" ./cmd/hq) >&2
-fi
+build
 exec "$app" "$@"

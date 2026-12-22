@@ -315,3 +315,13 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
 - Found: Cloudflare adds its bot-detection script to the end of every HTML page; the site's content policy allows no
   script, so browsers refuse it. The privacy page still says GitHub Pages serves the website (Cloudflare does since
   step 16). Both left for the maintainer.
+
+## 2026-12-22, step 28: `hq update`
+
+- Ran: tests first, then `cmd/hq/update.go` and the clone's part in `bin/hq`; the README, the install and privacy pages
+  and `hq -h` name it; D-021 records it. `go vet ./...` and `go test ./...`.
+- Evidence: all packages pass; the launcher's tests run the real `bin/hq` with real `git` on a made-up clone and a
+  local remote. In the maintainer's clone, three commits ahead of its remote, `hq update` left the commits alone,
+  rebuilt the board and named it.
+- Not verified: `brew upgrade` and `go install` for real, since no release has the command yet; both are tested with a
+  fake runner.

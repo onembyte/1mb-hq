@@ -101,7 +101,8 @@ go test ./...</code></pre>
   </section>
   <section>
     <h2>Update and remove</h2>
-    <p>Install a new release the same way. To remove the board, delete the <code>hq</code> binary. It keeps no data of its own.</p>
+    <p><code>hq update</code> gets the newest version with the tool that installed the board: Homebrew, Go, or <code>git</code> in a clone. For a release archive it says where the new one is. Quit an open board with <kbd>q</kbd> and start it again to use it.</p>
+    <p>To remove the board, delete the <code>hq</code> binary. It keeps no data of its own.</p>
     <p>If you set up the <a href="../guides/claude-code/">limits script for Claude Code</a>, take it out of your status line setting and delete <code>~/.claude/rate-limits.json</code>.</p>
   </section>
 </article>

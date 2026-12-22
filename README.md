@@ -78,6 +78,11 @@ reads again every 10 seconds. `r` reads now and `q` quits.
     hq -every 5s          # read every 5 seconds
     hq -frame 160x42      # print one overview frame and exit
     hq -version           # the version and the commit it was built from
+    hq update             # get the newest version
+
+`hq update` runs the tool that installed the board: Homebrew, Go, or, in a clone, `git`, which takes new commits only
+when they follow your own and then rebuilds. From a release archive it says where the new one is. Nothing looks for
+updates on its own.
 
 ## What it reads, and what it writes
 
@@ -85,7 +90,8 @@ reads again every 10 seconds. `r` reads now and `q` quits.
 - Claude Code's and Codex's own files, in `~/.claude` and `~/.codex` (or `CLAUDE_CONFIG_DIR` and `CODEX_HOME`). From a
   session it keeps names, times, models, token counts, the tool in use, and Claude Code's own title and recap. Your
   prompts, the replies and the tools' input and output never reach the screen.
-- It keeps no data of its own, sends nothing anywhere and opens no port.
+- It keeps no data of its own, sends nothing anywhere and opens no port. Only `hq update`, when you run it, goes to the
+  network, through Homebrew, Go or `git`.
 - It writes one thing: when you answer a waiting step, it adds your answer to that project's `DECISIONS.md`.
 
 ## The views

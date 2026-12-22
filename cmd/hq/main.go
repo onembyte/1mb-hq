@@ -25,6 +25,16 @@ import (
 )
 
 func main() {
+	if asked, err := isUpdate(os.Args[1:]); asked {
+		if err == nil {
+			err = updateSelf()
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "hq:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	cwd, _ := os.Getwd()
 	home, _ := os.UserHomeDir()
 	s, err := parseSettings(os.Args[1:], os.Getenv, cwd, home, os.Stderr)
@@ -68,6 +78,23 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+}
+
+// updateSelf runs hq update for this program, with the terminal handed to the tool that does the work.
+func updateSelf() error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	if real, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = real
+	}
+	info, _ := debug.ReadBuildInfo()
+	return update(context.Background(), exe, version, info, func(ctx context.Context, name string, args ...string) error {
+		cmd := exec.CommandContext(ctx, name, args...)
+		cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+		return cmd.Run()
+	}, os.Stdout)
 }
 
 // wiring is the board's source, as the settings pick it.

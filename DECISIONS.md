@@ -231,3 +231,15 @@ Number decisions and never edit them away; a changed decision is a new entry tha
   outside Claude Code's projects folder, its `file-history`, or the project's own folder.
 - Supersedes: none. It changes two rules in `AGENTS.md`: prompts and replies reach the screen in Search and its
   reader only, and the board moves a project's old sessions to the Trash from `d`.
+
+## D-021: `hq update` gets the newest version
+
+- Who and when: the maintainer, 2026-12-22, after typing it ("create a hq update command"); their agent for the details
+- What: `hq update` runs the tool that installed the board: `brew update` and `brew upgrade --cask` for the cask,
+  `go install ...@latest` for a Go install. In a clone, `bin/hq update` fetches, takes the remote's commits only as a
+  fast-forward, and rebuilds; it never merges, and commits or edits of the clone's own stay. A release archive or an
+  unknown install gets a sentence with the releases page.
+- Why: one word to remember, whichever way the board was installed.
+- Rejected: replacing its own file with a download, which would go round Homebrew and the check against `SHA256SUMS`;
+  looking for updates on its own, since the board sends nothing unless asked; passing the word on to `HQ_CLI`.
+- Supersedes: none.
