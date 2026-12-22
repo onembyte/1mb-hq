@@ -126,3 +126,14 @@ func TestFlagPatterns(t *testing.T) {
 		t.Errorf("found %v, want %v", found, want)
 	}
 }
+
+// The tap's cask is the shortest way in on a Mac, as D-009 decided, so every install path names it.
+func TestTheInstallPathsNameHomebrew(t *testing.T) {
+	const brew = "brew install onembyte/tap/1mb-hq"
+	texts := docs(t)
+	for _, name := range []string{"README.md", "site/pages/install.html", "docs/install/index.html"} {
+		if !strings.Contains(texts[name], brew) {
+			t.Errorf("%s does not say %q", name, brew)
+		}
+	}
+}

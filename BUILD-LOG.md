@@ -238,3 +238,13 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
 - Not verified: `o` pressed in the real board, which brings a Terminal tab forward on the maintainer's screen; left
   for the maintainer to try. Not pushed: the repo is three commits ahead of GitHub (steps 17 to 19), and a push needs
   the maintainer's yes.
+
+## 2026-12-22, step 20: before v0.1.1
+
+- Ran: steps 17 to 19 pushed and the website deployed again, with the maintainer's yes; the new lines searched for
+  the maintainer's private words, paths and addresses first. Then `TestTheInstallPathsNameHomebrew`, failing, and the
+  README and the install page with `brew install onembyte/tap/1mb-hq`, the cask step 13 published; the README's
+  archive example names 0.1.1, since the release archive carries the README.
+- Evidence: `go test ./...` with the maintainer's private words, `gofmt` and `git diff --check` clean.
+- Next: the maintainer signs and notarizes v0.1.1 (`go run ./cmd/release -version v0.1.1 -sign`); then the release,
+  the cask, the website's `Release` and pkg.go.dev.

@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <title>Install 1mb-hq</title>
-<meta name="description" content="Install the hq terminal board with Go or a release archive for macOS or Linux, find your projects, and learn the command&#39;s options.">
+<meta name="description" content="Install the hq terminal board with Homebrew, Go or a release archive for macOS or Linux, find your projects, and learn the command&#39;s options.">
 <link rel="canonical" href="https://1mb-hq.francomichetti.com/install/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="1mb-hq">
 <meta property="og:title" content="Install 1mb-hq">
-<meta property="og:description" content="Install the hq terminal board with Go or a release archive for macOS or Linux, find your projects, and learn the command&#39;s options.">
+<meta property="og:description" content="Install the hq terminal board with Homebrew, Go or a release archive for macOS or Linux, find your projects, and learn the command&#39;s options.">
 <meta property="og:url" content="https://1mb-hq.francomichetti.com/install/">
 <meta property="og:image" content="https://1mb-hq.francomichetti.com/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -40,6 +40,11 @@
 <div class="document grid">
 <article class="article">
   <header><p class="label">Install</p><h1>Install 1mb-hq</h1><p>One binary reads the projects and agent records already on your computer. Start it in the folder that holds your projects.</p></header>
+  <section>
+    <h2>With Homebrew</h2>
+    <pre><code>brew install onembyte/tap/1mb-hq</code></pre>
+    <p>The cask installs the release's signed and notarized <code>hq</code>. Homebrew's own <code>hq</code> formula is another program: with it installed, Homebrew will not link a second <code>hq</code> and says so.</p>
+  </section>
   <section>
     <h2>With Go</h2>
     <p>Use Go 1.26 or later:</p>

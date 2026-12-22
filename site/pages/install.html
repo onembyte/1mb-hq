@@ -1,9 +1,14 @@
 {{define "title"}}Install 1mb-hq{{end}}
-{{define "description"}}Install the hq terminal board with Go or a release archive for macOS or Linux, find your projects, and learn the command's options.{{end}}
+{{define "description"}}Install the hq terminal board with Homebrew, Go or a release archive for macOS or Linux, find your projects, and learn the command's options.{{end}}
 {{define "main"}}
 <div class="document grid">
 <article class="article">
   <header><p class="label">Install</p><h1>Install 1mb-hq</h1><p>One binary reads the projects and agent records already on your computer. Start it in the folder that holds your projects.</p></header>
+  <section>
+    <h2>With Homebrew</h2>
+    <pre><code>brew install onembyte/tap/1mb-hq</code></pre>
+    <p>The cask installs the release's signed and notarized <code>hq</code>. Homebrew's own <code>hq</code> formula is another program: with it installed, Homebrew will not link a second <code>hq</code> and says so.</p>
+  </section>
   <section>
     <h2>With Go</h2>
     <p>Use Go 1.26 or later:</p>
