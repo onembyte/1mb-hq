@@ -50,8 +50,8 @@
     <div class="table-scroll" role="region" aria-label="1mb-hq and Agent Deck comparison" tabindex="0">
       <table class="comparison"><thead><tr><th scope="col">Question</th><th scope="col">1mb-hq v0.1.0</th><th scope="col">Agent Deck v1.16.45</th></tr></thead><tbody>
         <tr><th scope="row">What it is</th><td>A terminal board that reads project and agent files; one binary.</td><td>An agent harness orchestrator built with Bubble Tea and tmux.</td></tr>
-        <tr><th scope="row">Runs your agents</th><td>Starts no agent and owns no terminal.</td><td>Each agent runs in its own tmux session. Agents can launch agents.</td></tr>
-        <tr><th scope="row">Keeps sessions alive after you close it</th><td>No. It only reads the agents' files.</td><td>Not verified.</td></tr>
+        <tr><th scope="row">Runs your agents</th><td>Owns no terminal. <kbd>o</kbd> on a project starts Claude Code or Codex in a new Terminal window, where it runs on its own.</td><td>Each agent runs in its own tmux session. Agents can launch agents.</td></tr>
+        <tr><th scope="row">Keeps sessions alive after you close it</th><td>No. It reads the agents' files, and an agent it started runs in its own Terminal window.</td><td>Not verified.</td></tr>
         <tr><th scope="row">Needs tmux</th><td>No.</td><td>Yes.</td></tr>
         <tr><th scope="row">Agents covered</th><td>Claude Code and Codex.</td><td>Claude Code, Codex, Gemini CLI, OpenCode and more.</td></tr>
         <tr><th scope="row">Session state</th><td>Claude Code: waiting on you, working, looping or idle. Codex: open threads, model and state; no recorded approvals.</td><td>Running, waiting for you, idle or error, read from hooks or the screen.</td></tr>

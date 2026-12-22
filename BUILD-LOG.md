@@ -248,3 +248,14 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
 - Evidence: `go test ./...` with the maintainer's private words, `gofmt` and `git diff --check` clean.
 - Next: the maintainer signs and notarizes v0.1.1 (`go run ./cmd/release -version v0.1.1 -sign`); then the release,
   the cask, the website's `Release` and pkg.go.dev.
+
+## 2026-12-22, step 20: the copy no longer says the board starts no agent
+
+- Ran: step 18 left the home page, both comparison pages and the launch kit saying the board starts no agent. First
+  `TestTheDocsNeverSayItStartsNoAgent`, failing on those four files; then the wording: it never types into a session,
+  and `o` on a project starts Claude Code or Codex in a new Terminal window where the agent runs on its own. The kit's
+  list of what the board runs names `ps`, `claude agents --json` and `osascript`, as the privacy page does. The site
+  rebuilt; the home and Herdr pages looked at, at 390 and 1440 pixels.
+- Evidence: `go test ./...` with the maintainer's private words, `gofmt` and `git diff --check` clean; no sideways
+  scroll on either page at either width.
+- Next: ships with v0.1.1, since v0.1.0 itself starts no agent.

@@ -137,3 +137,17 @@ func TestTheInstallPathsNameHomebrew(t *testing.T) {
 		}
 	}
 }
+
+// Since D-016, o on a project starts Claude Code or Codex in a new Terminal window, so no page may say the board
+// starts no agent. It still never types into a session.
+func TestTheDocsNeverSayItStartsNoAgent(t *testing.T) {
+	wrong := regexp.MustCompile(`(?i)never starts? (?:an )?agents?|starts no agents?|does not start(?:, run)?(?: or host)? agents?|does not start, run`)
+	for name, text := range docs(t) {
+		if strings.HasPrefix(name, "docs/") && !strings.HasPrefix(name, "docs/launch/") {
+			continue // the built pages follow site/, which is checked
+		}
+		for _, m := range wrong.FindAllString(text, -1) {
+			t.Errorf("%s says %q", name, m)
+		}
+	}
+}
