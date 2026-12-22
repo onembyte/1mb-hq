@@ -325,3 +325,17 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   rebuilt the board and named it.
 - Not verified: `brew upgrade` and `go install` for real, since no release has the command yet; both are tested with a
   fake runner.
+
+## 2026-12-22, step 22: prompt and reply text, read on this computer
+
+- Ran: Codex gpt-6.1-sol wrote the tests first, then `internal/claudecode/text.go` (`TextFold`: prompts and replies
+  only) and `internal/local/texts.go` (`Texts`: one `Tail` of its own, files read again only when their size or
+  modified time changed, a deleted session's fold forgotten). In review two fixes, tests first: reminder spans are
+  removed before a prompt is checked for a machine tag, so a reminder ahead of the person's own text no longer drops
+  the prompt; `Result` returns a copy, so a result already handed out does not change when later lines join a reply.
+  `go vet ./...`, `go test ./...` and the personal-data check.
+- Evidence: all packages pass; the fixtures mark every tool input and output, thinking, reminder, machine-tagged,
+  meta, compact, sidechain and error text, and none reaches a result. In the 40 newest real transcripts no prompt
+  starts with a reminder, so the first fix guards a case not seen yet.
+- Not verified: a full read of the maintainer's transcripts (about 4.8 GB). It was started and stopped while the
+  computer's load average stood near 290, so it gave no number; step 23 measures it.

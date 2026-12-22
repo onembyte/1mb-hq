@@ -349,6 +349,9 @@ type indexEntry struct {
 // NewTail returns an empty tail.
 func NewTail() *Tail { return &Tail{files: map[string]*tailEntry{}, index: map[string]indexEntry{}} }
 
+// forget releases a transcript's fold and its saved offset.
+func (t *Tail) forget(name string) { delete(t.files, name) }
+
 // read folds the file's complete lines past the remembered offset into its fold (fresh makes a new one); a nil tail
 // reads the whole file. A last line without its newline is still being written, so it waits for the next read.
 func (t *Tail) read(fsys fs.FS, name string, info fs.FileInfo, fresh func() lineFolder) (lineFolder, bool) {

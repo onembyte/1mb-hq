@@ -1,7 +1,8 @@
 // Package claudecode reads Claude Code's own files: a live session's record (~/.claude/sessions/*.json) and a
 // session's transcript, one JSON line at a time. It parses records and derives session state without I/O.
-// It keeps names, times and counts only, plus Claude Code's own title and recap: a prompt, a
-// reply, a tool's input or a tool's output never leaves Line, so nothing here can show one.
+// Fold keeps names, times and counts only, plus Claude Code's own title and recap: a prompt or reply never leaves
+// Fold.Line. TextFold, in text.go, keeps prompts and replies in memory for Search and its reader under D-020;
+// it never keeps a tool's input or output, thinking or system text.
 package claudecode
 
 import (
