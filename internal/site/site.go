@@ -16,7 +16,7 @@ import (
 )
 
 const Base = "https://1mb-hq.francomichetti.com/" // where Cloudflare serves docs/, from the root of its own host
-const Release = "v0.1.1"                          // the newest release the pages name
+const Release = "v0.2.0"                          // the newest release the pages name
 
 type navLink struct {
 	Href, Label string

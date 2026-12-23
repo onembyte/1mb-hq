@@ -29,7 +29,7 @@ Or download the archive for your system from the [latest release](https://github
 (macOS and Linux, arm64 and amd64), check it against `SHA256SUMS`, and put `hq` in a folder on your `PATH`:
 
     shasum -a 256 -c SHA256SUMS --ignore-missing
-    tar -xzf 1mb-hq_0.1.1_darwin_arm64.tar.gz
+    tar -xzf 1mb-hq_0.2.0_darwin_arm64.tar.gz
 
 The macOS binaries are signed and notarized by Apple, so they run without a warning. The board has been run on
 macOS; the Linux builds come from the same command and tests but have not been run on Linux yet.

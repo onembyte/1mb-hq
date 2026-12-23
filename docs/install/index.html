@@ -53,19 +53,19 @@
   </section>
   <section>
     <h2>From a release</h2>
-    <p>Download the archive for your computer and <a href="https://github.com/onembyte/1mb-hq/releases/download/v0.1.1/SHA256SUMS">SHA256SUMS</a> from release v0.1.1.</p>
+    <p>Download the archive for your computer and <a href="https://github.com/onembyte/1mb-hq/releases/download/v0.2.0/SHA256SUMS">SHA256SUMS</a> from release v0.2.0.</p>
     <div class="table-scroll" role="region" aria-label="Release archives" tabindex="0">
       <table class="archives"><thead><tr><th scope="col">Computer</th><th scope="col">Archive</th></tr></thead><tbody>
-        <tr><th scope="row">macOS Apple silicon</th><td><a href="https://github.com/onembyte/1mb-hq/releases/download/v0.1.1/1mb-hq_0.1.1_darwin_arm64.tar.gz">1mb-hq_0.1.1_darwin_arm64.tar.gz</a></td></tr>
-        <tr><th scope="row">macOS Intel</th><td><a href="https://github.com/onembyte/1mb-hq/releases/download/v0.1.1/1mb-hq_0.1.1_darwin_amd64.tar.gz">1mb-hq_0.1.1_darwin_amd64.tar.gz</a></td></tr>
-        <tr><th scope="row">Linux arm64</th><td><a href="https://github.com/onembyte/1mb-hq/releases/download/v0.1.1/1mb-hq_0.1.1_linux_arm64.tar.gz">1mb-hq_0.1.1_linux_arm64.tar.gz</a></td></tr>
-        <tr><th scope="row">Linux x86-64</th><td><a href="https://github.com/onembyte/1mb-hq/releases/download/v0.1.1/1mb-hq_0.1.1_linux_amd64.tar.gz">1mb-hq_0.1.1_linux_amd64.tar.gz</a></td></tr>
+        <tr><th scope="row">macOS Apple silicon</th><td><a href="https://github.com/onembyte/1mb-hq/releases/download/v0.2.0/1mb-hq_0.2.0_darwin_arm64.tar.gz">1mb-hq_0.2.0_darwin_arm64.tar.gz</a></td></tr>
+        <tr><th scope="row">macOS Intel</th><td><a href="https://github.com/onembyte/1mb-hq/releases/download/v0.2.0/1mb-hq_0.2.0_darwin_amd64.tar.gz">1mb-hq_0.2.0_darwin_amd64.tar.gz</a></td></tr>
+        <tr><th scope="row">Linux arm64</th><td><a href="https://github.com/onembyte/1mb-hq/releases/download/v0.2.0/1mb-hq_0.2.0_linux_arm64.tar.gz">1mb-hq_0.2.0_linux_arm64.tar.gz</a></td></tr>
+        <tr><th scope="row">Linux x86-64</th><td><a href="https://github.com/onembyte/1mb-hq/releases/download/v0.2.0/1mb-hq_0.2.0_linux_amd64.tar.gz">1mb-hq_0.2.0_linux_amd64.tar.gz</a></td></tr>
       </tbody></table>
     </div>
     <p>Check the archive, unpack it, and put <code>hq</code> in a folder on your <code>PATH</code>. For macOS Apple silicon, with <code>~/.local/bin/</code> on your path:</p>
     <pre><code>shasum -a 256 -c SHA256SUMS --ignore-missing
-tar -xzf 1mb-hq_0.1.1_darwin_arm64.tar.gz
-mv 1mb-hq_0.1.1_darwin_arm64/hq ~/.local/bin/</code></pre>
+tar -xzf 1mb-hq_0.2.0_darwin_arm64.tar.gz
+mv 1mb-hq_0.2.0_darwin_arm64/hq ~/.local/bin/</code></pre>
     <p>Each archive holds <code>hq</code>, the README, the licence and the notices of everything built in.</p>
     <p>The macOS binaries are signed with a Developer ID and notarized by Apple, so they run without a warning.</p>
     <p>The Linux builds come from the same command and tests, but have not been run on Linux yet.</p>
@@ -107,7 +107,7 @@ go test ./...</code></pre>
   </section>
 </article>
 <aside aria-label="Installation facts">
-  <p class="release">Release v0.1.1</p>
+  <p class="release">Release v0.2.0</p>
   <ul><li>macOS Apple silicon</li><li>macOS Intel</li><li>Linux arm64</li><li>Linux x86-64</li></ul>
   <p>Needs: nothing else; <code>git</code> and <code>lsof</code> are used when present.</p>
   <h2>Guides</h2>
