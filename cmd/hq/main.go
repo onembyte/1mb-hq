@@ -69,7 +69,7 @@ func main() {
 		}
 		os.Exit(runFrame(ctx, w.read, note, width, height, os.Stdout, os.Stderr))
 	}
-	model := ui.NewLiveModel(w.read, w.events, s.every, w.send).WithJump(w.jump).WithStart(w.start).WithPreview(w.preview)
+	model := ui.NewLiveModel(w.read, w.events, s.every, w.send).WithJump(w.jump).WithStart(w.start).WithPreview(w.preview).WithSearch(w.search)
 	if w.local {
 		model = model.WithLocal()
 	}
@@ -103,6 +103,7 @@ type wiring struct {
 	events  <-chan board.StreamEvent
 	send    ui.SendAnswer
 	preview ui.PreviewAnswer // only the local source can say which entry an answer adds
+	search  ui.SearchSessions
 	jump    ui.JumpSession
 	start   ui.StartSession
 	host    string
@@ -140,6 +141,7 @@ func wire(ctx context.Context, s settings, getenv func(string) string, home stri
 		if s.frame == "" { // a frame is printed once, so it waits for the whole read
 			quick := local.NewQuick(files)
 			w.read, w.events = quick.Read, quick.Events()
+			w.search = local.NewIndex(files.FS, files.Agents.ClaudeHome, files.Now).Search
 		}
 	}
 	// The jump finds only sessions named as this computer.

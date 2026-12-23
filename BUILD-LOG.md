@@ -339,3 +339,21 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   starts with a reminder, so the first fix guards a case not seen yet.
 - Not verified: a full read of the maintainer's transcripts (about 4.8 GB). It was started and stopped while the
   computer's load average stood near 290, so it gave no number; step 23 measures it.
+
+## 2026-12-22, step 23: Search on `s`
+
+- Ran: Codex gpt-6.1-sol wrote the tests first, then the code (182,001 tokens): a byte check that skips transcript
+  lines the fold could not use before they are parsed; `local.Index`, which reads nothing until the first Search, then
+  reads in the background newest first and later only what changed; the Search screen and `s search` in every bar;
+  the wiring in the local source only. Two review changes, tests first: a refresh after the first read no longer shows
+  as reading (it flashed "0 of 150" and restarted the screen's polling every 30 s); the project filter's key is now
+  `/ find`, since `/ search` and `s search` stood side by side on the Projects bar. `go vet ./...`, `go test ./...`,
+  `go test -race ./internal/local/ ./internal/ui/`, the personal-data check; the README's pictures redrawn.
+- Evidence, measured on the maintainer's computer (150 sessions, 4.8 GB of transcripts, 15.9 MB of prompts and
+  replies) at a load average near 37: the first result after 0.1 s; the whole first read 16.6 s, 14 s of CPU (55 s
+  without the byte check); the index 23.6 MB of heap; a query 0.2 ms for a common word to 20 ms for a word found
+  nowhere, fast enough to run on the screen's own goroutine. The byte check left the same sessions and messages as
+  the full parse.
+- Not verified: the screen in a real terminal by hand; the race tests twice ran past Go's 10-minute limit while the
+  computer's load average stood near 175, and a stack dump showed a runnable screen-drawing test starved of CPU, not
+  a lock; run alone they pass in 41 s.

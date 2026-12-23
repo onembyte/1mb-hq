@@ -7,16 +7,16 @@ import (
 	"testing"
 )
 
-func textFold(text string) Conversation {
+func textFold(t *testing.T, text string) Conversation {
 	var f TextFold
 	for _, line := range strings.Split(text, "\n") {
-		f.Line([]byte(line))
+		checkedTextLine(t, &f, []byte(line))
 	}
 	return f.Result()
 }
 
 func TestTextFoldKeepsOnlyPromptsAndReplies(t *testing.T) {
-	got := textFold(`{"type":"system","timestamp":"2026-12-05T09:00:00Z","cwd":"/home/someone/work/tools/notes","content":"HIDDEN-SYSTEM"}
+	got := textFold(t, `{"type":"system","timestamp":"2026-12-05T09:00:00Z","cwd":"/home/someone/work/tools/notes","content":"HIDDEN-SYSTEM"}
 {"type":"user","timestamp":"2026-12-05T10:00:00.123Z","cwd":"/w/tools/other","message":{"content":"  PROMPT-1\n  keep this spacing  "}}
 {"type":"assistant","timestamp":"2026-12-05T10:00:01.456Z","message":{"content":[{"type":"thinking","thinking":"HIDDEN-THINKING"},{"type":"text","text":"REPLY-1"},{"type":"tool_use","input":{"command":"HIDDEN-INPUT"}}]}}
 {"type":"user","timestamp":"2026-12-05T10:00:02Z","message":{"content":[{"type":"text","text":"HIDDEN-TOOL-PROMPT"},{"type":"tool_result","content":[{"type":"text","text":"HIDDEN-OUTPUT"}]}]}}
@@ -77,7 +77,7 @@ func TestTextFoldDropsMachineTaggedPrompts(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if got := textFold(string(line)); !reflect.DeepEqual(got, Conversation{}) {
+				if got := textFold(t, string(line)); !reflect.DeepEqual(got, Conversation{}) {
 					t.Errorf("machine prompt retained: %+v", got)
 				}
 			}
@@ -94,7 +94,7 @@ func TestTextFoldUsesTheNewestTitleOfEachKind(t *testing.T) {
 		{`{"type":"custom-title","customTitle":"Parser newest"}`, "Parser newest"},
 		{`{"type":"ai-title","aiTitle":"Later automatic title"}`, "Parser newest"},
 	} {
-		f.Line([]byte(tc.line))
+		checkedTextLine(t, &f, []byte(tc.line))
 		if got := f.Result(); got.Title != tc.title || len(got.Messages) != 0 || got.First != "" || got.Last != "" {
 			t.Errorf("after %s: %+v", tc.line, got)
 		}
@@ -113,9 +113,9 @@ func TestTextFoldKeepsAllTextAndDatesItsMessages(t *testing.T) {
 	if got := f.Result(); !reflect.DeepEqual(got, Conversation{}) {
 		t.Fatalf("zero fold: %+v", got)
 	}
-	f.Line(line)
-	f.Line([]byte(`{"type":"assistant","timestamp":"2026-12-05T10:00:01Z","message":{"content":[{"type":"text","text":"REPLY-1"}]}}`))
-	f.Line([]byte(`{"type":"assistant","timestamp":"2026-12-05T10:00:02Z","message":{"content":[{"type":"text","text":"REPLY-2"}]}}`))
+	checkedTextLine(t, &f, line)
+	checkedTextLine(t, &f, []byte(`{"type":"assistant","timestamp":"2026-12-05T10:00:01Z","message":{"content":[{"type":"text","text":"REPLY-1"}]}}`))
+	checkedTextLine(t, &f, []byte(`{"type":"assistant","timestamp":"2026-12-05T10:00:02Z","message":{"content":[{"type":"text","text":"REPLY-2"}]}}`))
 	got := f.Result()
 	want := Conversation{First: "short", Last: "2026-12-05T10:00:01", Messages: []Message{
 		{Role: "prompt", At: "short", Text: long},
@@ -124,7 +124,7 @@ func TestTextFoldKeepsAllTextAndDatesItsMessages(t *testing.T) {
 	if !reflect.DeepEqual(got, want) {
 		t.Fatal("text or message timestamps changed")
 	}
-	got = textFold(`{"type":"assistant","message":{"content":[{"type":"text","text":"REPLY-WITHOUT-DATE"}]}}
+	got = textFold(t, `{"type":"assistant","message":{"content":[{"type":"text","text":"REPLY-WITHOUT-DATE"}]}}
 {"type":"user","timestamp":"2026-12-05T09:00:00Z","message":{"content":"PROMPT-AFTER-REPLY"}}`)
 	if len(got.Messages) != 2 || got.First != "" || got.Last != "2026-12-05T09:00:00" {
 		t.Errorf("dates must belong to the first and last messages: %+v", got)
@@ -132,7 +132,7 @@ func TestTextFoldKeepsAllTextAndDatesItsMessages(t *testing.T) {
 }
 
 func TestTextFoldKeepsThePromptAfterAReminder(t *testing.T) {
-	got := textFold(`{"type":"user","timestamp":"2026-12-05T10:00:00Z","message":{"content":[{"type":"text","text":"<system-reminder>HIDDEN-REMINDER</system-reminder>"},{"type":"text","text":"PROMPT-AFTER"}]}}
+	got := textFold(t, `{"type":"user","timestamp":"2026-12-05T10:00:00Z","message":{"content":[{"type":"text","text":"<system-reminder>HIDDEN-REMINDER</system-reminder>"},{"type":"text","text":"PROMPT-AFTER"}]}}
 {"type":"user","timestamp":"2026-12-05T10:01:00Z","message":{"content":"<system-reminder>HIDDEN-REMINDER</system-reminder>\n<command-name>HIDDEN-COMMAND</command-name>"}}`)
 	want := []Message{{Role: "prompt", At: "2026-12-05T10:00:00", Text: "PROMPT-AFTER"}}
 	if !reflect.DeepEqual(got.Messages, want) {
@@ -142,9 +142,9 @@ func TestTextFoldKeepsThePromptAfterAReminder(t *testing.T) {
 
 func TestTextFoldResultDoesNotChangeAfterLaterLines(t *testing.T) {
 	var f TextFold
-	f.Line([]byte(`{"type":"assistant","timestamp":"2026-12-05T10:00:01Z","message":{"content":[{"type":"text","text":"REPLY-1"}]}}`))
+	checkedTextLine(t, &f, []byte(`{"type":"assistant","timestamp":"2026-12-05T10:00:01Z","message":{"content":[{"type":"text","text":"REPLY-1"}]}}`))
 	before := f.Result()
-	f.Line([]byte(`{"type":"assistant","timestamp":"2026-12-05T10:00:02Z","message":{"content":[{"type":"text","text":"REPLY-2"}]}}`))
+	checkedTextLine(t, &f, []byte(`{"type":"assistant","timestamp":"2026-12-05T10:00:02Z","message":{"content":[{"type":"text","text":"REPLY-2"}]}}`))
 	if before.Messages[0].Text != "REPLY-1" {
 		t.Errorf("a result already returned changed to %q", before.Messages[0].Text)
 	}

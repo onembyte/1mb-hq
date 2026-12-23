@@ -118,10 +118,7 @@ func taskStatus(width int, note string) string {
 	if width >= 140 {
 		parts = append(parts, segment{" " + note + "  ", "muted", "bar_bg"})
 	}
-	for _, pair := range [][2]string{{"up/down", "project"}, {"pgdn/pgup", "steps"}, {"left/right", "view"}, {"a", "answer"}, {"q", "quit"}} {
-		parts = append(parts, segment{" " + pair[0] + " ", "title", "bar_bg"}, segment{pair[1] + "  ", "muted", "bar_bg"})
-	}
-	return fit(parts, width, "bar_bg")
+	return keyStatus(parts, [][2]string{{"up/down", "project"}, {"pgdn/pgup", "steps"}, {"left/right", "view"}, {"a", "answer"}, {"s", "search"}, {"q", "quit"}}, width)
 }
 
 func renderTasks(d board.TasksData, selected, projectOffset, stepOffset, width, height int, note string) string {

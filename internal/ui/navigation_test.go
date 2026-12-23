@@ -169,7 +169,7 @@ func TestStatusBarsNameArrowKeys(t *testing.T) {
 		{"Sessions questions", sessionStatus(160, "live", true), []string{"up/down question", "enter answer", "esc sessions", "left/right view", "q quit"}},
 		{"Tasks", taskStatus(160, "live"), []string{"up/down project", "pgdn/pgup steps", "left/right view", "a answer", "q quit"}},
 		{"Agents", agentStatus(160, "live"), []string{"up/down run", "enter details", "left/right view", "q quit"}},
-		{"Projects", projectStatus(160, "live"), []string{"up/down project", "pgdn/pgup page", "/ search", "f filter", "left/right view", "a answer", "q quit"}},
+		{"Projects", projectStatus(160, "live"), []string{"up/down project", "pgdn/pgup page", "/ find", "f filter", "left/right view", "a answer", "q quit"}},
 		{"Usage", usageStatus(160, "live"), []string{"up/down scroll", "pgdn/pgup page", "left/right view", "a answer", "q quit"}},
 		{"Answer", answerStatus(160), []string{"up/down step", "enter choose", "left back", "q quit"}},
 	} {

@@ -30,7 +30,7 @@ func TestRenderProjectsFixture(t *testing.T) {
 		if size[0] < 140 {
 			commitHeader, barCells = "Committed", 6
 		}
-		for _, want := range []string{"Projects · 5 active, newest commit first", "Project", "Progress", commitHeader, "Changes", "sketchbook", "no checklist", "2 uncommitted · 1 unpushed", "up/down project", "pgdn/pgup page", "/ search", "f filter", "left/right view", "a answer", "q quit"} {
+		for _, want := range []string{"Projects · 5 active, newest commit first", "Project", "Progress", commitHeader, "Changes", "sketchbook", "no checklist", "2 uncommitted · 1 unpushed", "up/down project", "pgdn/pgup page", "/ find", "f filter", "left/right view", "a answer", "q quit"} {
 			if !strings.Contains(plain, want) {
 				t.Errorf("%v lacks %q", size, want)
 			}
@@ -268,7 +268,7 @@ func TestProjectsFiltersAndSearch(t *testing.T) {
 
 func TestProjectsSearchSelectionAndStatus(t *testing.T) {
 	m := projectsModel(t)
-	if !strings.Contains(ansi.Strip(m.View().Content), "/ search") || !strings.Contains(ansi.Strip(m.View().Content), "f filter") {
+	if !strings.Contains(ansi.Strip(m.View().Content), "/ find") || !strings.Contains(ansi.Strip(m.View().Content), "f filter") {
 		t.Fatal("browse status keys missing")
 	}
 	m, _ = press(m, "down")
@@ -289,7 +289,7 @@ func TestProjectsSearchSelectionAndStatus(t *testing.T) {
 	if m.projectSelected != 0 {
 		t.Fatal("up failed while searching")
 	}
-	if plain := ansi.Strip(m.View().Content); !strings.Contains(plain, "type to search") || !strings.Contains(plain, "enter keep") || !strings.Contains(plain, "esc clear") {
+	if plain := ansi.Strip(m.View().Content); !strings.Contains(plain, "type to find") || !strings.Contains(plain, "enter keep") || !strings.Contains(plain, "esc clear") {
 		t.Fatal("typing status keys missing")
 	}
 	for _, key := range []string{"z", "z", "z"} {
@@ -304,5 +304,12 @@ func TestProjectsSearchSelectionAndStatus(t *testing.T) {
 	m, _ = press(m, "left")
 	if m.projectFilter != 1 || m.projectInput.Value() != "zzz" || !strings.Contains(ansi.Strip(m.View().Content), "No project matches.") {
 		t.Fatal("view change lost filter or query")
+	}
+}
+
+func TestProjectsBarSaysSearchOnlyForSessions(t *testing.T) {
+	bar := ansi.Strip(projectStatus(200, "live"))
+	if strings.Count(bar, "search") != 1 || !strings.Contains(bar, "s search") || !strings.Contains(bar, "/ find") {
+		t.Errorf("the project filter and session Search need different words: %q", bar)
 	}
 }

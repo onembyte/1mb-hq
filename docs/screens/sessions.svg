@@ -233,6 +233,8 @@
 <text x="804" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">view</text>
 <text x="867" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">a</text>
 <text x="885" y="764" textLength="54" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">answer</text>
-<text x="966" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">q</text>
-<text x="984" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">quit</text>
+<text x="966" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">s</text>
+<text x="984" y="764" textLength="54" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">search</text>
+<text x="1065" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">q</text>
+<text x="1083" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">quit</text>
 </svg>

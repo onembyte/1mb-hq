@@ -178,9 +178,45 @@ func lineWidth(l line) int {
 
 func status(width int, note string, _ bool) string {
 	parts := line{{" HQ ", "tab_fg", "bar_key"}, {" " + note + " ", "muted", "bar_bg"}}
-	keys := [][2]string{{"left/right", "view"}, {"a", "answer"}, {"r", "refresh"}, {"q", "quit"}}
+	keys := [][2]string{{"left/right", "view"}, {"a", "answer"}, {"s", "search"}, {"r", "refresh"}, {"q", "quit"}}
+	// A long source status takes precedence over optional navigation and refresh hints.
+	for _, optional := range []string{"r", "left/right", "q"} {
+		compactWidth := lineWidth(parts)
+		for _, pair := range keys {
+			compactWidth += ansi.StringWidth(pair[0]) + ansi.StringWidth(pair[1]) + 2
+		}
+		if compactWidth <= width {
+			break
+		}
+		for i, pair := range keys {
+			if pair[0] == optional {
+				keys = append(keys[:i], keys[i+1:]...)
+				break
+			}
+		}
+	}
+	return keyStatus(parts, keys, width)
+}
+
+// keyStatus tightens key spacing, then shortens the source note, so actions remain visible.
+func keyStatus(parts line, keys [][2]string, width int) string {
+	keyWidth := 0
 	for _, pair := range keys {
-		parts = append(parts, segment{" " + pair[0] + " ", "title", "bar_bg"}, segment{pair[1] + "  ", "muted", "bar_bg"})
+		keyWidth += ansi.StringWidth(pair[0]) + ansi.StringWidth(pair[1]) + 4
+	}
+	compact := lineWidth(parts)+keyWidth > width
+	if compact {
+		keyWidth -= len(keys) * 2
+		if len(parts) > 1 {
+			parts[1].text = ansi.Truncate(visible(parts[1].text), max(0, width-lineWidth(parts[:1])-keyWidth), "…")
+		}
+	}
+	for _, pair := range keys {
+		key, label := " "+pair[0]+" ", pair[1]+"  "
+		if compact {
+			key, label = pair[0]+" ", pair[1]+" "
+		}
+		parts = append(parts, segment{key, "title", "bar_bg"}, segment{label, "muted", "bar_bg"})
 	}
 	return fit(parts, width, "bar_bg")
 }

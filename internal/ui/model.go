@@ -31,6 +31,7 @@ type screen int
 const (
 	overviewScreen screen = iota
 	answerScreen
+	searchScreen
 )
 
 type answerMode int
@@ -44,6 +45,12 @@ const (
 )
 
 type Model struct {
+	search              SearchSessions
+	searchInput         answerInput
+	searchResult        board.SearchResult
+	searchSelected      int
+	searchOffset        int
+	searchSeq           uint64
 	read                ReadFeed
 	events              <-chan board.StreamEvent
 	send                SendAnswer
@@ -412,7 +419,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.clampUsage()
 		m.keepSessionVisible()
 		m.keepSessionQuestionVisible()
+		m.keepSearchVisible()
 	case tea.KeyPressMsg:
+		if m.screen == searchScreen {
+			cmd := m.searchKey(msg)
+			return m, cmd
+		}
 		if m.screen == answerScreen {
 			if msg.String() == "ctrl+c" {
 				return m, tea.Quit
@@ -540,6 +552,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		}
 		switch msg.String() {
+		case "s":
+			m.screen = searchScreen
+			m.searchInput.SetValue("")
+			m.searchSelected, m.searchOffset = 0, 0
+			m.searchSeq++
+			cmd := m.runSearch()
+			return m, cmd
 		case "q", "ctrl+c":
 			return m, tea.Quit
 		case "esc":
@@ -661,6 +680,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "r":
 			return m, m.requestFetch()
 		}
+	case searchTickMsg:
+		if m.screen != searchScreen || msg.seq != m.searchSeq || (msg.poll && !m.searchResult.Reading) {
+			return m, nil
+		}
+		cmd := m.runSearch()
+		return m, cmd
 	case tickMsg:
 		if !m.streamUp {
 			return m, tea.Batch(m.requestFetch(), m.tickCmd())
@@ -855,7 +880,9 @@ func (m Model) View() tea.View {
 	} else if m.streamUp {
 		note = "live · " + m.status
 	}
-	if m.screen == answerScreen && m.hasData {
+	if m.screen == searchScreen {
+		content = m.renderSearch(width, height)
+	} else if m.screen == answerScreen && m.hasData {
 		content = renderAnswer(m.steps, m.selected, m.mode, m.decision, m.input.View(), m.notice, m.preview, width, height, m.choiceSelected)
 	} else if m.tab == 0 && m.hasData {
 		content = renderOverview(m.data, width, height, note)

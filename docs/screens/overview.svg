@@ -384,8 +384,10 @@
 <text x="390" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">view</text>
 <text x="453" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">a</text>
 <text x="471" y="764" textLength="54" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">answer</text>
-<text x="552" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">r</text>
-<text x="570" y="764" textLength="63" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">refresh</text>
-<text x="660" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">q</text>
-<text x="678" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">quit</text>
+<text x="552" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">s</text>
+<text x="570" y="764" textLength="54" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">search</text>
+<text x="651" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">r</text>
+<text x="669" y="764" textLength="63" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">refresh</text>
+<text x="759" y="764" textLength="9" lengthAdjust="spacingAndGlyphs" fill="#c9bfe6">q</text>
+<text x="777" y="764" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#a39fb3">quit</text>
 </svg>

@@ -337,23 +337,24 @@ func sessionStatus(width int, note string, questions bool) string {
 	}
 	// Where the bar does not fit, one key gives way, never the arrows: a in the list, since it works from every view and
 	// Overview names it; o in the questions, since enter on a chat question makes the same jump.
-	keys := [][2]string{{"up/down", "session"}, {"enter", "questions"}, {"o", "open"}, {"left/right", "view"}, {"a", "answer"}, {"q", "quit"}}
+	keys := [][2]string{{"up/down", "session"}, {"enter", "questions"}, {"o", "open"}, {"left/right", "view"}, {"a", "answer"}, {"s", "search"}, {"q", "quit"}}
 	optional := "a"
 	if questions {
-		keys = [][2]string{{"up/down", "question"}, {"enter", "answer"}, {"o", "open"}, {"esc", "sessions"}, {"left/right", "view"}, {"q", "quit"}}
+		keys = [][2]string{{"up/down", "question"}, {"enter", "answer"}, {"o", "open"}, {"esc", "sessions"}, {"left/right", "view"}, {"s", "search"}, {"q", "quit"}}
 		optional = "o"
 	}
 	barWidth := lineWidth(parts)
 	for _, pair := range keys {
 		barWidth += ansi.StringWidth(pair[0]) + ansi.StringWidth(pair[1]) + 4
 	}
+	var shown [][2]string
 	for _, pair := range keys {
 		if barWidth > width && pair[0] == optional {
 			continue
 		}
-		parts = append(parts, segment{" " + pair[0] + " ", "title", "bar_bg"}, segment{pair[1] + "  ", "muted", "bar_bg"})
+		shown = append(shown, pair)
 	}
-	return fit(parts, width, "bar_bg")
+	return keyStatus(parts, shown, width)
 }
 
 func renderSessions(d board.SessionsData, selected, offset int, questions bool, question, detailOffset int, quote bool, jump, opened string, width, height int, note string) string {

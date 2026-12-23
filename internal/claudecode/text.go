@@ -1,6 +1,7 @@
 package claudecode
 
 import (
+	"bytes"
 	"encoding/json"
 	"regexp"
 	"strings"
@@ -51,6 +52,38 @@ var systemReminder = regexp.MustCompile(`(?s)<system-reminder>.*?</system-remind
 
 // Line folds one transcript line, skipping unrecognized records and invalid JSON.
 func (f *TextFold) Line(line []byte) {
+	if !skippable(line, f.cwd != "") {
+		f.foldLine(line)
+	}
+}
+
+func skippable(line []byte, cwdKnown bool) bool {
+	has := func(marker string) bool { return bytes.Contains(line, []byte(marker)) }
+	if !cwdKnown && has(`"cwd"`) {
+		return false
+	}
+	// Mixed formatting can hide a text block from the compact markers. Let JSON handle it.
+	for rest := line; ; {
+		i := bytes.Index(rest, []byte(`"type"`))
+		if i < 0 {
+			break
+		}
+		rest = rest[i+len(`"type"`):]
+		if !bytes.HasPrefix(rest, []byte(`:"`)) {
+			return false
+		}
+	}
+	if has(`"type":"tool_result"`) {
+		return true
+	}
+	if (has(`"type":"tool_use"`) || has(`"type":"thinking"`)) && !has(`"type":"text"`) {
+		return true
+	}
+	return has(`"type":"`) && !has(`"type":"user"`) && !has(`"type":"assistant"`) &&
+		!has(`"type":"custom-title"`) && !has(`"type":"ai-title"`)
+}
+
+func (f *TextFold) foldLine(line []byte) {
 	var r textRecord
 	if json.Unmarshal(line, &r) != nil {
 		return

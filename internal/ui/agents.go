@@ -312,14 +312,11 @@ func agentStatus(width int, note string, details ...bool) string {
 	if open {
 		verb = "close"
 	}
-	pairs := [][2]string{{"up/down", "run"}, {"enter", verb}, {"left/right", "view"}, {"q", "quit"}}
+	pairs := [][2]string{{"up/down", "run"}, {"enter", verb}, {"left/right", "view"}, {"s", "search"}, {"q", "quit"}}
 	if open {
-		pairs = [][2]string{{"up/down", "run"}, {"pgdn/pgup", "details"}, {"enter", verb}, {"left/right", "view"}, {"q", "quit"}}
+		pairs = [][2]string{{"up/down", "run"}, {"pgdn/pgup", "details"}, {"enter", verb}, {"left/right", "view"}, {"s", "search"}, {"q", "quit"}}
 	}
-	for _, pair := range pairs {
-		parts = append(parts, segment{" " + pair[0] + " ", "title", "bar_bg"}, segment{pair[1] + "  ", "muted", "bar_bg"})
-	}
-	return fit(parts, width, "bar_bg")
+	return keyStatus(parts, pairs, width)
 }
 
 func renderAgents(d board.AgentsData, selected, offset, width, height int, note string, details ...bool) string {

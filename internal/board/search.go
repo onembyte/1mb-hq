@@ -1,0 +1,17 @@
+package board
+
+type SearchHit struct {
+	ID, Folder string // the session id and its folder under Claude Code's projects folder
+	Title      string // its title, else the first line of its first prompt
+	Project    string // the last part of its cwd, else Folder
+	Last       string // its last message's time, as the fold gives it
+	Role       string // "prompt" or "reply"
+	Snippet    string
+}
+
+type SearchResult struct {
+	Hits        []SearchHit
+	Matches     int // matching sessions, including hits beyond the limit
+	Read, Total int // transcripts processed so far, of all found
+	Reading     bool
+}

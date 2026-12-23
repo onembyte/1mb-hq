@@ -262,36 +262,30 @@ func projectStatus(width int, note string, searchMode ...bool) string {
 	if width >= 140 && !searching {
 		parts = append(parts, segment{" " + note + "  ", "muted", "bar_bg"})
 	}
-	keys := [][2]string{{"up/down", "project"}, {"enter", "details"}, {"pgdn/pgup", "page"}, {"/", "search"}, {"f", "filter"}, {"o", "open"}, {"left/right", "view"}, {"a", "answer"}, {"q", "quit"}}
+	keys := [][2]string{{"up/down", "project"}, {"enter", "details"}, {"pgdn/pgup", "page"}, {"/", "find"}, {"f", "filter"}, {"o", "open"}, {"left/right", "view"}, {"a", "answer"}, {"s", "search"}, {"q", "quit"}}
 	if open {
-		keys = [][2]string{{"up/down", "project"}, {"pgdn/pgup", "details"}, {"enter", "close"}, {"o", "open"}, {"left/right", "view"}, {"q", "quit"}}
+		keys = [][2]string{{"up/down", "project"}, {"pgdn/pgup", "details"}, {"enter", "close"}, {"o", "open"}, {"left/right", "view"}, {"s", "search"}, {"q", "quit"}}
 	}
 	if width < 140 {
 		if open {
 			keys = keys[:3]
 		} else {
-			keys = [][2]string{{"up/down", "project"}, {"enter", "details"}, {"pgdn/pgup", "page"}, {"/", "search"}}
+			keys = [][2]string{{"up/down", "project"}, {"enter", "details"}, {"pgdn/pgup", "page"}, {"/", "find"}}
 		}
 	}
 	if searching {
-		keys = [][2]string{{"type to", "search"}, {"enter", "keep"}, {"esc", "clear"}, {"up/down", "project"}}
+		keys = [][2]string{{"type to", "find"}, {"enter", "keep"}, {"esc", "clear"}, {"up/down", "project"}}
 	}
-	for _, pair := range keys {
-		parts = append(parts, segment{" " + pair[0] + " ", "title", "bar_bg"}, segment{pair[1] + "  ", "muted", "bar_bg"})
-	}
-	return fit(parts, width, "bar_bg")
+	return keyStatus(parts, keys, width)
 }
 
 func projectStatusMore(width int, details ...bool) string {
 	parts := line{{"    ", "muted", "bar_bg"}}
-	keys := [][2]string{{"f", "filter"}, {"o", "open"}, {"left/right", "view"}, {"a", "answer"}, {"q", "quit"}}
+	keys := [][2]string{{"f", "filter"}, {"o", "open"}, {"left/right", "view"}, {"a", "answer"}, {"s", "search"}, {"q", "quit"}}
 	if len(details) > 0 && details[0] {
-		keys = [][2]string{{"o", "open"}, {"left/right", "view"}, {"q", "quit"}}
+		keys = [][2]string{{"o", "open"}, {"left/right", "view"}, {"s", "search"}, {"q", "quit"}}
 	}
-	for _, pair := range keys {
-		parts = append(parts, segment{" " + pair[0] + " ", "title", "bar_bg"}, segment{pair[1] + "  ", "muted", "bar_bg"})
-	}
-	return fit(parts, width, "bar_bg")
+	return keyStatus(parts, keys, width)
 }
 
 func renderProjects(d board.ProjectsData, selected, offset, width, height int, note string) string {
