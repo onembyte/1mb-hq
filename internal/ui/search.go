@@ -74,7 +74,16 @@ func (m *Model) searchKey(msg tea.KeyPressMsg) tea.Cmd {
 	case "enter":
 		m.openReader()
 		return nil
+	case "o":
+		if m.resume != nil && m.searchChoosing { // otherwise o is a letter of the query
+			if m.searchSelected >= 0 && m.searchSelected < len(m.searchResult.Hits) {
+				h := m.searchResult.Hits[m.searchSelected]
+				return m.resumeSession(h.ID, h.CWD)
+			}
+			return nil
+		}
 	case "up", "down":
+		m.searchChoosing = true
 		if msg.String() == "up" {
 			m.searchSelected--
 		} else {
@@ -85,6 +94,14 @@ func (m *Model) searchKey(msg tea.KeyPressMsg) tea.Cmd {
 	}
 	if m.search == nil {
 		return nil
+	}
+	switch msg.String() {
+	case "backspace", "ctrl+h", "delete":
+		m.searchChoosing = false
+	default:
+		if msg.Text != "" {
+			m.searchChoosing = false
+		}
 	}
 	before := m.searchInput.Value()
 	m.searchInput, _ = m.searchInput.Update(msg)
@@ -99,6 +116,9 @@ func (m *Model) searchKey(msg tea.KeyPressMsg) tea.Cmd {
 }
 
 func (m Model) searchProgress() string {
+	if note := m.resumeNotice(); note != "" {
+		return note
+	}
 	if m.searchNotice != "" {
 		return m.searchNotice
 	}
@@ -118,9 +138,13 @@ func (m Model) searchProgress() string {
 	return count(r.Matches, "session")
 }
 
-func searchStatus(width int) string {
+func (m Model) searchStatus(width int) string {
 	parts := line{{" HQ ", "tab_fg", "bar_key"}}
-	return keyStatus(parts, [][2]string{{"type", "search"}, {"up/down", "choose"}, {"esc", "back"}}, width)
+	keys := [][2]string{{"type", "search"}, {"up/down", "choose"}}
+	if m.resume != nil && m.searchChoosing {
+		keys = append(keys, [2]string{"o", "resume"})
+	}
+	return keyStatus(parts, append(keys, [2]string{"esc", "back"}), width)
 }
 
 func (m Model) renderSearch(width, height int) string {
@@ -131,7 +155,7 @@ func (m Model) renderSearch(width, height int) string {
 			rows = append(rows, fit(line{seg(s, "muted")}, width, ""))
 		}
 	} else {
-		rows = append(rows, fit(line{seg(m.searchProgress(), "muted")}, width, ""))
+		rows = append(rows, fit(line{seg(visible(m.searchProgress()), "muted")}, width, ""))
 		page := max(0, (height-3)/2)
 		for i := m.searchOffset; i < min(len(m.searchResult.Hits), m.searchOffset+page); i++ {
 			h := m.searchResult.Hits[i]
@@ -163,6 +187,6 @@ func (m Model) renderSearch(width, height int) string {
 	for len(rows) < height-1 {
 		rows = append(rows, fit(nil, width, ""))
 	}
-	rows = append(rows, searchStatus(width))
+	rows = append(rows, m.searchStatus(width))
 	return strings.Join(rows, "\n")
 }

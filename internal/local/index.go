@@ -84,7 +84,7 @@ func (x *Index) Conversation(folder, id string) (board.SearchConversation, bool)
 		return board.SearchConversation{}, false
 	}
 	title, project := searchNames(c)
-	out := board.SearchConversation{ID: c.ID, Folder: c.Folder, Title: title, Project: project, First: c.First, Last: c.Last}
+	out := board.SearchConversation{ID: c.ID, Folder: c.Folder, CWD: c.CWD, Title: title, Project: project, First: c.First, Last: c.Last}
 	if len(c.Messages) > 0 {
 		out.Messages = make([]board.SearchMessage, len(c.Messages))
 		for i, m := range c.Messages {
@@ -194,7 +194,7 @@ func searchNames(c Conversation) (title, project string) {
 
 func searchHit(c Conversation, first string) board.SearchHit {
 	title, project := searchNames(c)
-	h := board.SearchHit{ID: c.ID, Folder: c.Folder, Title: title, Project: project, Last: c.Last, Message: -1}
+	h := board.SearchHit{ID: c.ID, Folder: c.Folder, CWD: c.CWD, Title: title, Project: project, Last: c.Last, Message: -1}
 	for i := len(c.Messages) - 1; i >= 0; i-- {
 		m := c.Messages[i]
 		if at := asciiIndex(m.Text, first); at >= 0 {

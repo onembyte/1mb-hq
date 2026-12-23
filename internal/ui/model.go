@@ -55,6 +55,9 @@ type Model struct {
 	searchOffset        int
 	searchSeq           uint64
 	searchNotice        string
+	searchChoosing      bool
+	resume              ResumeSession
+	resuming            resumeState
 	read                ReadFeed
 	events              <-chan board.StreamEvent
 	send                SendAnswer
@@ -566,6 +569,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.String() {
 		case "s":
 			m.screen = searchScreen
+			m.searchChoosing = false
 			m.searchNotice = ""
 			m.searchInput.SetValue("")
 			m.searchSelected, m.searchOffset = 0, 0
@@ -692,6 +696,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		case "r":
 			return m, m.requestFetch()
+		}
+	case resumeMsg:
+		m.resuming.busy = false
+		m.resuming.note = msg.text
+		if msg.err != nil {
+			m.resuming.note = msg.err.Error()
 		}
 	case searchTickMsg:
 		if m.screen != searchScreen || msg.seq != m.searchSeq || (msg.poll && !m.searchResult.Reading) {

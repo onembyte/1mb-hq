@@ -370,3 +370,15 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   invented conversation was read in review.
 - Not verified: the reader in a real terminal by hand. A result near the end of a conversation opens on the last page,
   so its message is not always the first line (scrolling stops at the last page).
+
+## 2026-12-22, step 25: `o` resumes from Search and the reader
+
+- Ran: Codex gpt-6.1-sol wrote the tests first, then the code (123,885 tokens): each result and conversation carries
+  the folder its transcript records; `terminal.Jumper.Resume` opens a new Terminal window running `claude --resume`
+  with the folder and id passed as arguments (an id not in Claude Code's form is refused); the resume `cmd/hq` builds
+  reads Claude Code's session records when `o` is pressed and brings a running session forward instead, says when no
+  folder was recorded or the folder is gone, and otherwise resumes; `o` in the reader, and in Search after up or down.
+  One review change, test first: in Search `o` is typed into the query whenever it cannot resume (it was swallowed
+  when no resume function was set). `go vet ./...`, `go test ./...`, the race tests, the personal-data check.
+- Evidence: all pass; every test runs `osascript` through a fake and checks its exact arguments.
+- Not verified: a real resume in Terminal by hand.

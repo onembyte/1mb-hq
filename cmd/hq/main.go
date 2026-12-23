@@ -70,7 +70,7 @@ func main() {
 		os.Exit(runFrame(ctx, w.read, note, width, height, os.Stdout, os.Stderr))
 	}
 	model := ui.NewLiveModel(w.read, w.events, s.every, w.send).WithJump(w.jump).WithStart(w.start).WithPreview(w.preview).
-		WithSearch(w.search).WithConversation(w.conversation)
+		WithSearch(w.search).WithConversation(w.conversation).WithResume(w.resume)
 	if w.local {
 		model = model.WithLocal()
 	}
@@ -106,6 +106,7 @@ type wiring struct {
 	preview      ui.PreviewAnswer // only the local source can say which entry an answer adds
 	search       ui.SearchSessions
 	conversation ui.OpenConversation
+	resume       ui.ResumeSession
 	jump         ui.JumpSession
 	start        ui.StartSession
 	host         string
@@ -149,6 +150,12 @@ func wire(ctx context.Context, s settings, getenv func(string) string, home stri
 	}
 	// The jump finds only sessions named as this computer.
 	jumper.Host = w.host
+	if w.local {
+		w.resume = newResume(os.DirFS(filepath.Join(claudeHome, "sessions")), w.host, processAlive, func(folder string) bool {
+			info, err := os.Stat(folder)
+			return err == nil && info.IsDir()
+		}, jumper)
+	}
 	w.jump = func(ctx context.Context, a board.LiveAgent) (string, error) {
 		return jumper.Jump(ctx, terminal.Session{Engine: a.Engine, Host: a.Session.Host, PID: a.Session.PID, ID: a.Session.Session})
 	}

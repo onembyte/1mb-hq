@@ -36,8 +36,9 @@ type Jumper struct {
 }
 
 var (
-	ttyName  = regexp.MustCompile(`^(ttys?|pts/)[0-9]+$`) // ttys009 on macOS; pts/3 or tty1 on Linux
-	attachID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+	ttyName         = regexp.MustCompile(`^(ttys?|pts/)[0-9]+$`) // ttys009 on macOS; pts/3 or tty1 on Linux
+	attachID        = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+	resumeIDPattern = regexp.MustCompile(`\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z`)
 )
 
 // focusScript selects the tab whose tty is argv 1, raises its window and brings Terminal forward. Some Terminal
@@ -92,6 +93,29 @@ var startScript = []string{
 	`activate`,
 	`end tell`,
 	`end run`,
+}
+
+var resumeScript = []string{
+	`on run argv`,
+	`tell application "Terminal"`,
+	`do script "cd " & quoted form of (item 1 of argv) & " && claude --resume " & quoted form of (item 2 of argv)`,
+	`activate`,
+	`end tell`,
+	`end run`,
+}
+
+// Resume opens a new Terminal window for a Claude Code session that is no longer running.
+func (j Jumper) Resume(ctx context.Context, folder, id string) (string, error) {
+	if folder == "" || !filepath.IsAbs(folder) {
+		return "", errors.New("Its folder is not on this computer.")
+	}
+	if !resumeIDPattern.MatchString(id) {
+		return "", errors.New("It has no valid Claude Code session id to resume.")
+	}
+	if _, err := j.osascript(ctx, resumeScript, folder, id); err != nil {
+		return "", err
+	}
+	return "Opened it in a new Terminal window.", nil
 }
 
 // Start opens a new Terminal window running the chosen agent in the project's folder.

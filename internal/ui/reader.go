@@ -180,6 +180,9 @@ func (m *Model) readerKey(msg tea.KeyPressMsg) tea.Cmd {
 			return m.searchTick(500*time.Millisecond, true)
 		}
 		return nil
+	case "o":
+		c := m.reader.conversation
+		return m.resumeSession(c.ID, c.CWD)
 	case "up":
 		m.reader.offset--
 	case "down":
@@ -278,7 +281,14 @@ func (m Model) renderReader(width, height int) string {
 		message = r.lines[r.offset].message + 1
 	}
 	note := fmt.Sprintf(" message %d of %d ", message, len(c.Messages))
+	if notice := m.resumeNotice(); notice != "" {
+		note = " " + visible(notice) + " "
+	}
 	parts := line{{" HQ ", "tab_fg", "bar_key"}, seg(note, "muted")}
-	rows = append(rows, keyStatus(parts, [][2]string{{"up/down", "line"}, {"pgdn/pgup", "page"}, {"esc", "back"}}, width))
+	keys := [][2]string{{"up/down", "line"}, {"pgdn/pgup", "page"}}
+	if m.resume != nil {
+		keys = append(keys, [2]string{"o", "resume"})
+	}
+	rows = append(rows, keyStatus(parts, append(keys, [2]string{"esc", "back"}), width))
 	return strings.Join(rows, "\n")
 }

@@ -15,6 +15,7 @@ func TestIndexConversationReturnsAnOwnedSnapshotWithSearchNames(t *testing.T) {
 	awaitIndex(t, x, "", 50)
 	want := board.SearchConversation{
 		ID: "s-notes", Folder: "-w-tools-notes", Title: "Lunar Map", Project: "notes",
+		CWD:   "/w/tools/notes",
 		First: "2026-12-05T11:00:00", Last: "2026-12-05T11:00:01",
 		Messages: []board.SearchMessage{
 			{Role: "prompt", At: "2026-12-05T11:00:00", Text: "Alpha café under the moon\nsecond line"},
