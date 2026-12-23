@@ -70,7 +70,7 @@ func main() {
 		os.Exit(runFrame(ctx, w.read, note, width, height, os.Stdout, os.Stderr))
 	}
 	model := ui.NewLiveModel(w.read, w.events, s.every, w.send).WithJump(w.jump).WithStart(w.start).WithPreview(w.preview).
-		WithSearch(w.search).WithConversation(w.conversation).WithResume(w.resume)
+		WithSearch(w.search).WithConversation(w.conversation).WithResume(w.resume).WithCleanup(w.listOld, w.moveOld)
 	if w.local {
 		model = model.WithLocal()
 	}
@@ -107,6 +107,8 @@ type wiring struct {
 	search       ui.SearchSessions
 	conversation ui.OpenConversation
 	resume       ui.ResumeSession
+	listOld      ui.ListOld
+	moveOld      ui.MoveOld
 	jump         ui.JumpSession
 	start        ui.StartSession
 	host         string
@@ -146,6 +148,19 @@ func wire(ctx context.Context, s settings, getenv func(string) string, home stri
 			w.read, w.events = quick.Read, quick.Events()
 			index := local.NewIndex(files.FS, files.Agents.ClaudeHome, files.Now)
 			w.search, w.conversation = index.Search, index.Conversation
+			cleanup := newCleanup(files, run)
+			w.listOld = func(folder string) ([]board.OldSession, error) {
+				old, err := cleanup.List(folder)
+				out := make([]board.OldSession, len(old))
+				for i, s := range old {
+					out[i] = board.OldSession{ID: s.ID, LastUsed: s.LastUsed, Bytes: s.Bytes}
+				}
+				return out, err
+			}
+			w.moveOld = func(ctx context.Context, folder string, ids []string) board.Moved {
+				moved := cleanup.Move(ctx, folder, ids)
+				return board.Moved{Sessions: moved.Sessions, Bytes: moved.Bytes, Kept: moved.Kept, Failed: moved.Failed}
+			}
 		}
 	}
 	// The jump finds only sessions named as this computer.

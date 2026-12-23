@@ -46,6 +46,9 @@ const (
 )
 
 type Model struct {
+	listOld             ListOld
+	moveOld             MoveOld
+	cleanup             cleanupState
 	openConversation    OpenConversation
 	reader              readerState
 	search              SearchSessions
@@ -432,6 +435,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.keepSearchVisible()
 		}
 	case tea.KeyPressMsg:
+		if m.cleanup.phase != cleanupClosed {
+			cmd := m.cleanupKey(msg)
+			return m, cmd
+		}
 		if m.screen == readerScreen {
 			cmd := m.readerKey(msg)
 			return m, cmd
@@ -471,6 +478,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.tab == 4 && msg.String() == "o" {
 			m.chooseProject()
 			return m, nil
+		}
+		if m.tab == 4 && msg.String() == "d" {
+			cmd := m.listOldSessions()
+			return m, cmd
 		}
 		if m.tab == 1 {
 			switch msg.String() {
@@ -696,6 +707,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		case "r":
 			return m, m.requestFetch()
+		}
+	case oldListedMsg:
+		if m.cleanup.phase == cleanupListing && msg.seq == m.cleanup.seq {
+			m.cleanup.phase, m.cleanup.sessions = cleanupConfirm, append([]board.OldSession(nil), msg.sessions...)
+			if msg.err != nil {
+				m.cleanup.phase, m.cleanup.note = cleanupDone, visible(msg.err.Error())
+			}
+		}
+	case oldMovedMsg:
+		if m.cleanup.phase == cleanupMoving && msg.seq == m.cleanup.seq {
+			m.cleanup.phase, m.cleanup.note = cleanupDone, cleanupResult(msg.result)
+			m.cleanup.sessions = nil
 		}
 	case resumeMsg:
 		m.resuming.busy = false
@@ -923,7 +946,7 @@ func (m Model) View() tea.View {
 		content = renderAgentsAt(m.agentData, m.agentSelected, m.agentOffset, m.agentDetailOffset, width, height, note, m.agentDetails)
 	} else if m.tab == 4 && m.hasData {
 		content = renderProjectsStateAt(m.projectData, m.projectSelected, m.projectOffset, m.projectDetailOffset, width, height, note,
-			board.ProjectFilters[m.projectFilter], m.projectInput, m.projectSearching, m.projectDetails, m.projectOpenLine())
+			board.ProjectFilters[m.projectFilter], m.projectInput, m.projectSearching, m.projectDetails, m.projectOpenLine(), projectCleanupView{enabled: m.hasCleanup(), state: &m.cleanup})
 	} else if m.tab == 5 && m.hasData {
 		content = renderUsage(m.usageData, m.usageOffset, width, height, note)
 	} else {

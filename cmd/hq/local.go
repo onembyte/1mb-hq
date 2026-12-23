@@ -3,7 +3,9 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"syscall"
@@ -45,6 +47,26 @@ func newLocal(s settings, getenv func(string) string, home string, run runner) (
 	defer cancel()
 	answers := local.Answers{FS: disk, Roots: roots, Append: local.AppendFile, Who: who(ctx, run, getenv, home), Now: time.Now}
 	return source, answers
+}
+
+func newCleanup(files local.Source, run runner) local.Cleanup {
+	return local.Cleanup{FS: files.FS, ClaudeHome: files.Agents.ClaudeHome, Roots: files.Roots,
+		Alive: processAlive, Now: files.Now, Root: "/",
+		Trash: func(ctx context.Context, paths ...string) error {
+			ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+			defer cancel()
+			out, err := run(ctx, "/usr/bin/trash", paths...)
+			if err != nil {
+				var exit *exec.ExitError
+				if errors.As(err, &exit) {
+					out = append(out, exit.Stderr...)
+				}
+				if text := strings.TrimSpace(string(out)); text != "" {
+					return fmt.Errorf("%w: %s", err, text)
+				}
+			}
+			return err
+		}}
 }
 
 // fsPath turns an absolute path into its name in os.DirFS("/").

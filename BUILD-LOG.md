@@ -382,3 +382,22 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   when no resume function was set). `go vet ./...`, `go test ./...`, the race tests, the personal-data check.
 - Evidence: all pass; every test runs `osascript` through a fake and checks its exact arguments.
 - Not verified: a real resume in Terminal by hand.
+
+## 2026-12-22, step 26: `d` moves a project's old sessions to the Trash
+
+- Ran: Codex gpt-6.1-sol wrote the tests first, then the code (181,650 tokens): `local.Cleanup` lists a project's
+  Claude Code sessions that are not running and unused for 8 days, by the folder each transcript records and the
+  nearest project for it, oldest first, with sizes; `Move` checks every id again (still a session of this project, not
+  running, still 8 days unused) and calls the Trash once per session with exactly its transcript and its folder, each
+  path inside Claude Code's projects folder after following links. `cmd/hq` runs `/usr/bin/trash` with the paths as
+  arguments and a 60 s timeout, only on this computer; no flag, `-url` or `-frame` has it. The UI's `d` in a project's
+  details opens the panel; only the word delete and Enter move. Two review changes, each test first: the result says
+  `1 was used or started again, so it stayed.` in the singular, and the panel's bar names only the keys that act in
+  its state (Enter only closes once nothing can move). `go vet ./...`, `go test ./...`, the race tests, the
+  personal-data check.
+- Evidence: all pass; every test uses a made-up home folder and a fake Trash and checks each path it received. A
+  read-only list on the maintainer's computer, with a Trash that fails the test if called, matched a count of the
+  transcripts older than 8 days by their dates (1 session, 3.4 MB, in one project; 14 sessions, 519 MB, in another) and
+  never listed the running session; a folder without `PLAN.md` or `project.yaml` is not a project, so its sessions are
+  never listed. Nothing was moved.
+- Not verified: a real move to the Trash; the maintainer tries `d` on their computer before any push.

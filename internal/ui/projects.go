@@ -258,6 +258,7 @@ func projectLines(d board.ProjectsData, width, offset, limit int, filtered ...bo
 func projectStatus(width int, note string, searchMode ...bool) string {
 	searching := len(searchMode) > 0 && searchMode[0]
 	open := len(searchMode) > 1 && searchMode[1]
+	cleanup := len(searchMode) > 2 && searchMode[2]
 	parts := line{{" HQ ", "tab_fg", "bar_key"}}
 	if width >= 140 && !searching {
 		parts = append(parts, segment{" " + note + "  ", "muted", "bar_bg"})
@@ -276,6 +277,9 @@ func projectStatus(width int, note string, searchMode ...bool) string {
 	if searching {
 		keys = [][2]string{{"type to", "find"}, {"enter", "keep"}, {"esc", "clear"}, {"up/down", "project"}}
 	}
+	if open && cleanup && width >= 140 {
+		keys = append(keys[:3:3], append([][2]string{{"d", "clean up"}}, keys[3:]...)...)
+	}
 	return keyStatus(parts, keys, width)
 }
 
@@ -284,6 +288,9 @@ func projectStatusMore(width int, details ...bool) string {
 	keys := [][2]string{{"f", "filter"}, {"o", "open"}, {"left/right", "view"}, {"a", "answer"}, {"s", "search"}, {"q", "quit"}}
 	if len(details) > 0 && details[0] {
 		keys = [][2]string{{"o", "open"}, {"left/right", "view"}, {"s", "search"}, {"q", "quit"}}
+		if len(details) > 1 && details[1] {
+			keys = append([][2]string{{"d", "clean up"}}, keys...)
+		}
 	}
 	return keyStatus(parts, keys, width)
 }
@@ -296,7 +303,7 @@ func renderProjectsState(d board.ProjectsData, selected, offset, width, height i
 	return renderProjectsStateAt(d, selected, offset, 0, width, height, note, filter, input, searching, false, nil)
 }
 
-func renderProjectsStateAt(d board.ProjectsData, selected, offset, detailOffset, width, height int, note, filter string, input answerInput, searching, details bool, aboveBar line) string {
+func renderProjectsStateAt(d board.ProjectsData, selected, offset, detailOffset, width, height int, note, filter string, input answerInput, searching, details bool, aboveBar line, cleanup ...projectCleanupView) string {
 	if width <= 0 || height <= 0 {
 		return ""
 	}
@@ -314,6 +321,14 @@ func renderProjectsStateAt(d board.ProjectsData, selected, offset, detailOffset,
 	displayed := d
 	displayed.Rows = board.FilterProjects(d.Rows, filter, query)
 	open := details && selected >= 0 && selected < len(displayed.Rows)
+	var clean projectCleanupView
+	if len(cleanup) > 0 {
+		clean = cleanup[0]
+	}
+	panel := clean.state != nil && clean.state.phase != cleanupClosed
+	if panel {
+		open = true
+	}
 	offset = max(0, min(offset, max(0, len(displayed.Rows)-page)))
 	selectedRow := selected - offset + 1
 	if showSearch && (!open || width >= 140) {
@@ -352,22 +367,36 @@ func renderProjectsStateAt(d board.ProjectsData, selected, offset, detailOffset,
 	if open && width >= 140 {
 		detailWidth := detailPaneWidth(width)
 		list := boxSelected(title, body, listWidth, boxHeight, selectedRow)
-		detail := box("Project details", detailLinesAt(projectDetailRows(displayed.Rows[selected], detailWidth), boxHeight-2, detailOffset), detailWidth, boxHeight)
+		var detail []string
+		if panel {
+			detail = box("Old Claude Code sessions in "+visible(clean.state.project), clean.state.rows(detailWidth, boxHeight-2), detailWidth, boxHeight)
+		} else {
+			detail = box("Project details", detailLinesAt(projectDetailRows(displayed.Rows[selected], detailWidth), boxHeight-2, detailOffset), detailWidth, boxHeight)
+		}
 		rows = append(rows, join(list, detail)...)
 	} else if open {
-		rows = append(rows, box("Project details", detailLinesAt(projectDetailRows(displayed.Rows[selected], width), boxHeight-2, detailOffset), width, boxHeight)...)
+		if panel {
+			rows = append(rows, box("Old Claude Code sessions in "+visible(clean.state.project), clean.state.rows(width, boxHeight-2), width, boxHeight)...)
+		} else {
+			rows = append(rows, box("Project details", detailLinesAt(projectDetailRows(displayed.Rows[selected], width), boxHeight-2, detailOffset), width, boxHeight)...)
+		}
 	} else {
 		rows = append(rows, boxSelected(title, body, width, boxHeight, selectedRow)...)
 	}
 	rows = append(rows, fit(aboveBar, width, ""))
-	if width < 140 {
+	if panel {
+		if width < 140 {
+			rows = append(rows, fit(nil, width, "bar_bg"))
+		}
+		rows = append(rows, cleanupStatus(width, *clean.state))
+	} else if width < 140 {
 		if searching {
 			rows = append(rows, fit(nil, width, "bar_bg"), projectStatus(width, note, true))
 		} else {
-			rows = append(rows, projectStatus(width, note, false, open), projectStatusMore(width, open))
+			rows = append(rows, projectStatus(width, note, false, open, clean.enabled), projectStatusMore(width, open, clean.enabled))
 		}
 	} else {
-		rows = append(rows, projectStatus(width, note, searching, open))
+		rows = append(rows, projectStatus(width, note, searching, open, clean.enabled))
 	}
 	if len(rows) > height {
 		rows = rows[:height]
