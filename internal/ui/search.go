@@ -72,6 +72,7 @@ func (m *Model) searchKey(msg tea.KeyPressMsg) tea.Cmd {
 		m.searchResult = board.SearchResult{}
 		return nil
 	case "enter":
+		m.openReader()
 		return nil
 	case "up", "down":
 		if msg.String() == "up" {
@@ -91,12 +92,16 @@ func (m *Model) searchKey(msg tea.KeyPressMsg) tea.Cmd {
 		return nil
 	}
 	m.searchSeq++
+	m.searchNotice = ""
 	m.searchSelected, m.searchOffset = 0, 0
 	m.searchResult.Hits, m.searchResult.Matches = nil, 0
 	return m.searchTick(150*time.Millisecond, false)
 }
 
 func (m Model) searchProgress() string {
+	if m.searchNotice != "" {
+		return m.searchNotice
+	}
 	r := m.searchResult
 	if r.Reading {
 		return fmt.Sprintf("Reading this computer's sessions, %d of %d.", r.Read, r.Total)

@@ -27,6 +27,12 @@ func TestSearchIsWiredOnlyForInteractiveLocalSource(t *testing.T) {
 	if w.search == nil {
 		t.Fatal("interactive local source has no search")
 	}
+	if w.conversation == nil {
+		t.Fatal("interactive local source has no conversation lookup")
+	}
+	if _, ok := w.conversation("-w-tools-notes", "s-notes"); ok {
+		t.Fatal("conversation lookup read text before Search")
+	}
 	first := w.search("needle", 50)
 	if !first.Reading || first.Read != 0 {
 		t.Fatal("wiring read text before Search")
@@ -37,6 +43,10 @@ func TestSearchIsWiredOnlyForInteractiveLocalSource(t *testing.T) {
 		if !result.Reading {
 			if result.Matches != 1 || result.Hits[0].Project != "notes" {
 				t.Fatal("search did not use the configured Claude home")
+			}
+			c, ok := w.conversation(result.Hits[0].Folder, result.Hits[0].ID)
+			if !ok || c.Title != result.Hits[0].Title || c.Project != "notes" || len(c.Messages) != 1 || c.Messages[0].Text != "invented wiring needle" {
+				t.Fatal("reader and Search were not wired to the same configured index")
 			}
 			break
 		}
@@ -51,8 +61,9 @@ func TestSearchIsWiredOnlyForInteractiveLocalSource(t *testing.T) {
 		{frame: "80x24", roots: []string{home}},
 		{url: "https://board.example.com", frame: "80x24", roots: []string{home}},
 	} {
-		if wire(ctx, s, getenv, home, run).search != nil {
-			t.Fatal("remote or printed frame constructed a search index")
+		other := wire(ctx, s, getenv, home, run)
+		if other.search != nil || other.conversation != nil {
+			t.Fatal("remote or printed frame constructed a search index or conversation lookup")
 		}
 	}
 }

@@ -7,6 +7,14 @@ type SearchHit struct {
 	Last       string // its last message's time, as the fold gives it
 	Role       string // "prompt" or "reply"
 	Snippet    string
+	Message    int // snippet's message index; -1 for a title-only match
+}
+
+type SearchMessage struct{ Role, At, Text string }
+
+type SearchConversation struct {
+	ID, Folder, Title, Project, First, Last string
+	Messages                                []SearchMessage
 }
 
 type SearchResult struct {

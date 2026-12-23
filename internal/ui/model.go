@@ -32,6 +32,7 @@ const (
 	overviewScreen screen = iota
 	answerScreen
 	searchScreen
+	readerScreen
 )
 
 type answerMode int
@@ -45,12 +46,15 @@ const (
 )
 
 type Model struct {
+	openConversation    OpenConversation
+	reader              readerState
 	search              SearchSessions
 	searchInput         answerInput
 	searchResult        board.SearchResult
 	searchSelected      int
 	searchOffset        int
 	searchSeq           uint64
+	searchNotice        string
 	read                ReadFeed
 	events              <-chan board.StreamEvent
 	send                SendAnswer
@@ -419,8 +423,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.clampUsage()
 		m.keepSessionVisible()
 		m.keepSessionQuestionVisible()
-		m.keepSearchVisible()
+		if m.screen == readerScreen {
+			m.resizeReader()
+		} else {
+			m.keepSearchVisible()
+		}
 	case tea.KeyPressMsg:
+		if m.screen == readerScreen {
+			cmd := m.readerKey(msg)
+			return m, cmd
+		}
 		if m.screen == searchScreen {
 			cmd := m.searchKey(msg)
 			return m, cmd
@@ -554,6 +566,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.String() {
 		case "s":
 			m.screen = searchScreen
+			m.searchNotice = ""
 			m.searchInput.SetValue("")
 			m.searchSelected, m.searchOffset = 0, 0
 			m.searchSeq++
@@ -880,7 +893,9 @@ func (m Model) View() tea.View {
 	} else if m.streamUp {
 		note = "live · " + m.status
 	}
-	if m.screen == searchScreen {
+	if m.screen == readerScreen {
+		content = m.renderReader(width, height)
+	} else if m.screen == searchScreen {
 		content = m.renderSearch(width, height)
 	} else if m.screen == answerScreen && m.hasData {
 		content = renderAnswer(m.steps, m.selected, m.mode, m.decision, m.input.View(), m.notice, m.preview, width, height, m.choiceSelected)

@@ -16,7 +16,7 @@ var violet = map[string]string{
 	"faint": "#6f6a80", "project": "#b4a7d6", "wait": "#d9c09a", "ok": "#a8c5ae",
 	"bad": "#dba8a0", "work": "#a7b8d9", "tab_bg": "#3a3450", "tab_fg": "#ece8f7",
 	"sel_bg": "#2c283a", "bar_bg": "#241f30", "bar_key": "#4a4263", "fill": "#b4a7d6",
-	"empty": "#3a3450",
+	"empty": "#3a3450", "match": "#d9c09a",
 }
 
 type segment struct{ text, fg, bg string }

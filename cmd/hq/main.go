@@ -69,7 +69,8 @@ func main() {
 		}
 		os.Exit(runFrame(ctx, w.read, note, width, height, os.Stdout, os.Stderr))
 	}
-	model := ui.NewLiveModel(w.read, w.events, s.every, w.send).WithJump(w.jump).WithStart(w.start).WithPreview(w.preview).WithSearch(w.search)
+	model := ui.NewLiveModel(w.read, w.events, s.every, w.send).WithJump(w.jump).WithStart(w.start).WithPreview(w.preview).
+		WithSearch(w.search).WithConversation(w.conversation)
 	if w.local {
 		model = model.WithLocal()
 	}
@@ -99,15 +100,16 @@ func updateSelf() error {
 
 // wiring is the board's source, as the settings pick it.
 type wiring struct {
-	read    ui.ReadFeed
-	events  <-chan board.StreamEvent
-	send    ui.SendAnswer
-	preview ui.PreviewAnswer // only the local source can say which entry an answer adds
-	search  ui.SearchSessions
-	jump    ui.JumpSession
-	start   ui.StartSession
-	host    string
-	local   bool
+	read         ui.ReadFeed
+	events       <-chan board.StreamEvent
+	send         ui.SendAnswer
+	preview      ui.PreviewAnswer // only the local source can say which entry an answer adds
+	search       ui.SearchSessions
+	conversation ui.OpenConversation
+	jump         ui.JumpSession
+	start        ui.StartSession
+	host         string
+	local        bool
 }
 
 func wire(ctx context.Context, s settings, getenv func(string) string, home string, run runner) wiring {
@@ -141,7 +143,8 @@ func wire(ctx context.Context, s settings, getenv func(string) string, home stri
 		if s.frame == "" { // a frame is printed once, so it waits for the whole read
 			quick := local.NewQuick(files)
 			w.read, w.events = quick.Read, quick.Events()
-			w.search = local.NewIndex(files.FS, files.Agents.ClaudeHome, files.Now).Search
+			index := local.NewIndex(files.FS, files.Agents.ClaudeHome, files.Now)
+			w.search, w.conversation = index.Search, index.Conversation
 		}
 	}
 	// The jump finds only sessions named as this computer.

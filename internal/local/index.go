@@ -74,6 +74,26 @@ func (x *Index) Search(query string, limit int) board.SearchResult {
 	return r
 }
 
+// Conversation returns only what the index holds now, without starting or waiting for a read.
+// The caller owns the returned message slice; the immutable strings can be shared.
+func (x *Index) Conversation(folder, id string) (board.SearchConversation, bool) {
+	x.mu.Lock()
+	c, ok := x.sessions[folder+"/"+id]
+	x.mu.Unlock()
+	if !ok {
+		return board.SearchConversation{}, false
+	}
+	title, project := searchNames(c)
+	out := board.SearchConversation{ID: c.ID, Folder: c.Folder, Title: title, Project: project, First: c.First, Last: c.Last}
+	if len(c.Messages) > 0 {
+		out.Messages = make([]board.SearchMessage, len(c.Messages))
+		for i, m := range c.Messages {
+			out.Messages[i] = board.SearchMessage(m)
+		}
+	}
+	return out, true
+}
+
 func sessionKey(c Conversation) string { return c.Folder + "/" + c.ID }
 
 // wait blocks until the read running now, if any, has ended.
@@ -156,23 +176,29 @@ func asciiIndex(text, word string) int {
 	return -1
 }
 
-func searchHit(c Conversation, first string) board.SearchHit {
-	h := board.SearchHit{ID: c.ID, Folder: c.Folder, Title: c.Title, Project: c.Folder, Last: c.Last}
+func searchNames(c Conversation) (title, project string) {
+	title, project = c.Title, c.Folder
 	if c.CWD != "" {
-		h.Project = path.Base(c.CWD)
+		project = path.Base(c.CWD)
 	}
-	if h.Title == "" {
+	if title == "" {
 		for _, m := range c.Messages {
 			if m.Role == "prompt" {
-				h.Title, _, _ = strings.Cut(m.Text, "\n")
+				title, _, _ = strings.Cut(m.Text, "\n")
 				break
 			}
 		}
 	}
+	return title, project
+}
+
+func searchHit(c Conversation, first string) board.SearchHit {
+	title, project := searchNames(c)
+	h := board.SearchHit{ID: c.ID, Folder: c.Folder, Title: title, Project: project, Last: c.Last, Message: -1}
 	for i := len(c.Messages) - 1; i >= 0; i-- {
 		m := c.Messages[i]
 		if at := asciiIndex(m.Text, first); at >= 0 {
-			h.Role, h.Snippet = m.Role, snippet(m.Text, at)
+			h.Role, h.Snippet, h.Message = m.Role, snippet(m.Text, at), i
 			return h
 		}
 	}

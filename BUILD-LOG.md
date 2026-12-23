@@ -357,3 +357,16 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
 - Not verified: the screen in a real terminal by hand; the race tests twice ran past Go's 10-minute limit while the
   computer's load average stood near 175, and a stack dump showed a runnable screen-drawing test starved of CPU, not
   a lock; run alone they pass in 41 s.
+
+## 2026-12-22, step 24: the reader
+
+- Ran: Codex gpt-6.1-sol wrote the tests first, then the code (153,754 tokens): `Index.Conversation`, which hands out
+  a copy of the messages and never starts a read; the reader, opened by Enter on a Search result, with `You` and
+  `Claude` headers, kept line breaks and indentation, words cut only when longer than the screen, the query's words
+  marked in the palette's soft sand, and Esc back to Search as it was, the reader's copy dropped. `go vet ./...`,
+  `go test ./...`, `go test -race ./internal/local/ ./internal/ui/`, the personal-data check.
+- Evidence: all pass. Opening an invented 2.3 MB conversation (the size of the largest real one) takes 85 ms and a
+  frame under 1 ms; a test counts that it wraps once and again only when the width changes. A frame drawn from an
+  invented conversation was read in review.
+- Not verified: the reader in a real terminal by hand. A result near the end of a conversation opens on the last page,
+  so its message is not always the first line (scrolling stops at the last page).
