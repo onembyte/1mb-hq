@@ -71,7 +71,7 @@ Mark gates **(ask)**; use `todo`, `doing`, `done YYYY-MM-DD`, `blocked: reason` 
 | 27 | The README, the website and the launch kit say what Search shows and what `d` does (D-020) **(ask)** | `TestSite` and the README tests pass; the privacy page's "This website" names the host that serves it since step 16, not GitHub Pages; the README says `/` finds projects (the key's word is find since step 23, so the bar never names search twice); the personal-data check passes; pushed and released only on the maintainer's yes | done 2026-12-23; the maintainer asked for the release that day |
 | 28 | `hq update` gets the newest version (D-021) | tests: each install runs its own tool and stops at the first failure; an archive is told where to go; in a made-up clone with a local remote, new commits are taken and the board rebuilt, while unpushed commits, commits on both sides, an edit in the way and a missing remote change nothing; a real run in the maintainer's clone | done 2026-12-22 |
 | 29 | Opening without waiting on a server read in turn | `TestFetchAsksForTheBoardAndItsCardsAtOnce`: with a server source, the board and its session cards are asked for at once | done 2026-12-23 |
-| 30 | Release v0.2.0 **(ask)** | steps 21 to 29 in a tag, a GitHub release with signed and notarized archives and `SHA256SUMS`; the cask and the website name v0.2.0 | todo; the maintainer asked for it on 2026-12-23 |
+| 30 | Release v0.2.0 **(ask)** | steps 21 to 29 in a tag, a GitHub release with signed and notarized archives and `SHA256SUMS`; the cask and the website name v0.2.0 | done 2026-12-23 |
 
 ## Risks
 

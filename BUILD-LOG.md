@@ -421,3 +421,19 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   only ("moves nothing outside Claude Code's projects folder, and never its `file-history` or the project's own
   folder"). The site rebuilt; `go vet ./...`, `go test ./...` and the personal-data check pass.
 - Evidence: the launch kit's descriptions are 50, 150, 50 and 50 words.
+
+## 2026-12-23, step 30: v0.2.0 released
+
+- Ran, on the maintainer's word ("build commit and push a new release"): the tag `v0.2.0` on `faa36be`;
+  `go run ./cmd/release -version v0.2.0 -sign`; the website's `Release` moved to v0.2.0 (its test failed on the new
+  tag first); `master` and the tag pushed; the GitHub release with the four archives and `SHA256SUMS`, downloaded
+  again and checked; the website deployed; the cask from `go run ./cmd/release -cask v0.2.0` through `brew style` and
+  `brew audit --cask --strict --online` from a copy of the tap, then pushed to `onembyte/homebrew-tap`; the Go proxy
+  and pkg.go.dev asked for v0.2.0.
+- Evidence: every binary names `faa36be` with no local changes; both macOS binaries are accepted as notarized
+  Developer ID binaries while quarantined, and print `hq v0.2.0 (faa36be5bb39)`; the downloaded archives match
+  `SHA256SUMS`, identical to the local one; the live pages equal `docs/` but for the script Cloudflare injects before
+  `</body>`, which the page's policy blocks; the audit exited 0; the tap serves version 0.2.0; Homebrew's trust list
+  is as it was.
+- Not verified: an install of the new cask (the maintainer's installed 0.1.1 shares its name); the cask on Linux;
+  Search and `d` by hand on the maintainer's computer.
