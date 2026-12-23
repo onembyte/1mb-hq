@@ -401,3 +401,11 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   never listed the running session; a folder without `PLAN.md` or `project.yaml` is not a project, so its sessions are
   never listed. Nothing was moved.
 - Not verified: a real move to the Trash; the maintainer tries `d` on their computer before any push.
+
+## 2026-12-23, step 29: opening without waiting on a server read in turn
+
+- Ran: test first, `TestFetchAsksForTheBoardAndItsCardsAtOnce` (its fake server answers the board only once the
+  cards were asked for, so it failed with the reads in turn); `Fetch` now asks for the cards in a goroutine while it
+  reads the board. `TestFetchCardsOptional` no longer depends on the order. `go test -race ./internal/source/`.
+- Evidence: on the maintainer's computer the server took 1 to 9 s for the board and 1.5 to 2 s for the cards, each a
+  whole rebuild, so the board opened after both in turn. The server's own fix, one shared build, is outside this repo.

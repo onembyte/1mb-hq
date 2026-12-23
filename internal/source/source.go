@@ -10,7 +10,11 @@ import (
 	"github.com/onembyte/1mb-hq/internal/board"
 )
 
+// Fetch reads the board and its session cards. Both are asked for at once, so opening waits for the slower of the two
+// rather than for each in turn; the cards are optional.
 func Fetch(ctx context.Context, client *http.Client, base string) (board.Feed, error) {
+	cards := make(chan map[string]board.SessionCard, 1)
+	go func() { cards <- fetchCards(ctx, client, base) }()
 	url := strings.TrimRight(base, "/") + "/api/board.json"
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
@@ -28,24 +32,28 @@ func Fetch(ctx context.Context, client *http.Client, base string) (board.Feed, e
 	if err != nil {
 		return feed, err
 	}
-	cardsURL := strings.TrimRight(base, "/") + "/api/cards.json"
-	cardsReq, err := http.NewRequestWithContext(ctx, http.MethodGet, cardsURL, nil)
+	feed.Cards = <-cards
+	return feed, nil
+}
+
+func fetchCards(ctx context.Context, client *http.Client, base string) map[string]board.SessionCard {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(base, "/")+"/api/cards.json", nil)
 	if err != nil {
-		return feed, nil
+		return nil
 	}
-	cardsReply, err := client.Do(cardsReq)
+	reply, err := client.Do(req)
 	if err != nil {
-		return feed, nil
+		return nil
 	}
-	defer cardsReply.Body.Close()
-	if cardsReply.StatusCode != http.StatusOK {
-		return feed, nil
+	defer reply.Body.Close()
+	if reply.StatusCode != http.StatusOK {
+		return nil
 	}
 	var cards struct {
 		Cards map[string]board.SessionCard `json:"cards"`
 	}
-	if json.NewDecoder(cardsReply.Body).Decode(&cards) == nil {
-		feed.Cards = cards.Cards
+	if json.NewDecoder(reply.Body).Decode(&cards) != nil {
+		return nil
 	}
-	return feed, nil
+	return cards.Cards
 }
