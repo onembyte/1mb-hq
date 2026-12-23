@@ -1,15 +1,15 @@
 {{define "title"}}What 1mb-hq reads and writes{{end}}
-{{define "description"}}See the project files and agent records 1mb-hq reads, the one decision it appends, and how its default local mode keeps your work on your computer.{{end}}
+{{define "description"}}See what 1mb-hq reads, how Search keeps Claude Code text in memory, which changes need confirmation, and what the website's host adds.{{end}}
 {{define "main"}}
 <div class="document grid">
 <article class="article">
-  <header><p class="label">Privacy</p><h1>What 1mb-hq reads and writes</h1><p>The default board reads this computer's files. An answer you confirm is its only write.</p></header>
+  <header><p class="label">Privacy</p><h1>What 1mb-hq reads and writes</h1><p>The default board reads this computer's files. You confirm an appended answer or a move of old Claude Code sessions to the Trash.</p></header>
   <section>
     <h2>What it reads</h2>
     <ul>
       <li>Each project's <code>PLAN.md</code>, <code>project.yaml</code> and <code>DECISIONS.md</code> under the roots.</li>
       <li>Each project's git state, by running <code>git</code>.</li>
-      <li>Claude Code's live session records in <code>~/.claude/sessions/*.json</code> and its transcripts of the last seven days in <code>~/.claude/projects/</code>.</li>
+      <li>Claude Code's live session records in <code>~/.claude/sessions/*.json</code> and its transcripts in <code>~/.claude/projects/</code>. Agents and Usage read the last seven days; Search reads older conversations too.</li>
       <li>Codex's rollouts in <code>~/.codex/sessions/</code> and thread names in <code>~/.codex/session_index.jsonl</code>.</li>
       <li>Which Codex threads are open, by running <code>lsof</code> on <code>~/.codex/thread-writer-locks</code>.</li>
       <li>The limits file <code>~/.claude/rate-limits.json</code>, if you set up the status line script.</li>
@@ -18,32 +18,40 @@
   <section>
     <h2>What it keeps from a session</h2>
     <p>Names, times, models, token counts, the tool in use, and Claude Code's own title and recap.</p>
-    <p>A session's prompts, its replies and the tools' input and output are skipped as the records are read: they never reach the screen and nothing keeps them.</p>
+    <p><kbd>s</kbd> searches the prompts and replies of this computer's Claude Code sessions. <kbd>enter</kbd> on a result opens a reader of that conversation. This text reaches the screen only in Search and its reader. It stays in memory, never written to disk, a feed, a log or a crash message, and never sent to a board server.</p>
+    <p>Tool input and output, thinking and system text are never read into Search or its reader. Codex's instructions, prompts, replies, tool input and output and error text are still skipped as its files are read. Search covers Claude Code sessions only.</p>
   </section>
   <section>
     <h2>What it writes</h2>
-    <p>One thing, when you answer a step and confirm with <kbd>y</kbd>: the next numbered decision appended to that project's <code>DECISIONS.md</code>, signed with your git <code>user.name</code>.</p>
-    <p>It never rewrites the file and writes nothing if the step no longer waits on you. <a href="{{.Root}}guides/answering-a-step/">Read how answering a step works.</a></p>
+    <p>When you answer a step and confirm with <kbd>y</kbd>, it appends the next numbered decision to that project's <code>DECISIONS.md</code>, signed with your git <code>user.name</code>.</p>
+    <p>It never rewrites the file and appends no answer if the step no longer waits on you. <a href="{{.Root}}guides/answering-a-step/">Read how answering a step works.</a></p>
+  </section>
+  <section>
+    <h2>What it moves</h2>
+    <p><kbd>d</kbd> in a project's details lists that project's Claude Code sessions that are not running and have not been used for 8 days, with their sizes, last use and the total. Only typing <code>delete</code> and pressing <kbd>enter</kbd> moves each transcript and its folder to the Trash. Running and age are checked again then.</p>
+    <p>It moves nothing outside Claude Code's projects folder, and never its <code>file-history</code> or the project's own folder. No flag or schedule can do it.</p>
   </section>
   <section>
     <h2>What it runs</h2>
     <p><code>git</code> and <code>lsof</code>, as above. On macOS, when you ask it to bring a session's Terminal tab to the front, it runs <code>ps</code> to find the session's terminal, <code>claude agents --json</code> when a Claude Code session runs in the background, and an AppleScript through <code>osascript</code>. For a session that <code>claude remote-control</code> runs, which has no terminal, it passes the session's claude.ai address, read from Claude Code's own session record, to <code>open</code>, and your browser loads that page. When you press <kbd>o</kbd> on a project and pick an agent, the same AppleScript route opens a new Terminal window that runs <code>claude</code> or <code>codex</code> in the project's folder. macOS may ask once to allow it.</p>
+    <p><kbd>o</kbd> from a Search result or the reader brings a running session forward, never opening it twice. Otherwise the same Terminal route runs <code>claude --resume</code> in its folder. A missing folder is named. A confirmed move of old sessions runs the system's <code>trash</code> command, once per session.</p>
     <p><code>hq update</code>, only when you run it, calls <code>brew</code>, <code>go</code> or <code>git</code> to download the newest version. The board never looks for updates on its own.</p>
     <p>It never types into a session.</p>
   </section>
   <section>
     <h2>The network</h2>
-    <p>In its default mode it opens no port and sends nothing.</p>
+    <p>The default board opens no port and sends nothing. Search text never leaves this computer. <code>hq update</code> uses the network when you run it; opening a claude.ai session page asks your browser to load it.</p>
     <p>With <code>-url</code> or <code>HQ_URL</code>, it reads a board server you name over HTTP instead, listens to its event stream and sends your answers there. That mode is for people who run such a server.</p>
   </section>
   <section>
     <h2>This website</h2>
-    <p>Static pages on GitHub Pages, with no cookies, scripts, analytics or files from elsewhere. GitHub serves it and may log requests under its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">own privacy terms</a>.</p>
+    <p>Cloudflare serves <code>1mb-hq.francomichetti.com</code> through a Worker with static files, with no cookies. Cloudflare adds a bot-detection script tag to each page. The page's Content-Security-Policy, <code>default-src 'none'</code>, blocks it, so it does not run. Cloudflare may log requests under its <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.</p>
   </section>
 </article>
 <aside aria-label="Privacy at a glance">
   <p>Reads: your projects and the agents' records.</p>
-  <p>Writes: one appended decision when you answer.</p>
+  <p>Appends: a decision when you confirm an answer.</p>
+  <p>Moves: old Claude Code sessions to the Trash after you type <code>delete</code> and press <kbd>enter</kbd>.</p>
   <p>Sends: nothing, by default.</p>
   <p>Opens: no port.</p>
 </aside>

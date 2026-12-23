@@ -40,7 +40,7 @@
 <section class="hero grid" aria-label="Introducing 1mb-hq">
   <h1>A terminal dashboard for Claude Code and Codex</h1>
   <div class="hero-copy">
-    <p>It shows the steps that wait on your yes, the Claude Code and Codex sessions running now, each plan's progress, the work not yet committed or pushed, and your usage limits, across every project. It reads files already on your computer and sends nothing anywhere.</p>
+    <p>It shows the steps that wait on your yes, the Claude Code and Codex sessions running now, each plan's progress, the work not yet committed or pushed, and your usage limits, across every project. The default board reads files already on your computer and sends nothing.</p>
     <pre class="install-command"><code>go install github.com/onembyte/1mb-hq/cmd/hq@latest
 hq -roots ~/code</code></pre>
     <ul class="link-row">
@@ -86,7 +86,7 @@ hq -roots ~/code</code></pre>
 </code></pre>
   </div>
   <div class="section-note">
-    <p>That is the board's only write. It never rewrites the file, and writes nothing if the step no longer waits.</p>
+    <p>It never rewrites the file, and appends no answer if the step no longer waits.</p>
     <a href="guides/answering-a-step/">How answering works</a>
   </div>
 </section>
@@ -101,26 +101,31 @@ hq -roots ~/code</code></pre>
     <div class="feature"><h3>Plans</h3><p>Each active plan's progress and next step.</p></div>
     <div class="feature"><h3>Unsaved work</h3><p>Projects with uncommitted or unpushed changes, from git.</p></div>
     <div class="feature"><h3>Usage</h3><p>Both tools' limit windows with their reset times, and tokens per day and per project.</p></div>
+    <div class="feature"><h3>Search</h3><p><kbd>s</kbd> searches this computer's Claude Code prompts and replies. <kbd>enter</kbd> reads a conversation. <kbd>o</kbd> brings a running session forward, never opening it twice; otherwise it runs <code>claude --resume</code> in a new Terminal window in its folder.</p></div>
   </div>
 </section>
 <section class="home-section grid" aria-label="What it touches">
   <header class="section-heading">
     <p class="label">What it touches</p>
-    <h2>Local, and read-only but for one file</h2>
+    <h2>Local files, confirmed changes</h2>
   </header>
   <div class="half">
     <h3>What it reads</h3>
     <ul>
       <li>Each project's <code>PLAN.md</code>, <code>project.yaml</code>, <code>DECISIONS.md</code> and git state.</li>
       <li>Claude Code's <code>~/.claude</code> and Codex's <code>~/.codex</code>.</li>
+      <li>Search holds Claude Code prompts and replies in memory only. Codex conversations are not searched.</li>
     </ul>
+    <p><kbd>d</kbd> in a project's details lists its Claude Code sessions that are not running and unused for 8 days. Type <code>delete</code> and press <kbd>enter</kbd> to move each transcript and its folder to the Trash. No flag or schedule can do it.</p>
     <a href="privacy/">The privacy page</a>
   </div>
   <div class="half">
     <h3>What it never does</h3>
     <ul>
-      <li>Opens no port, keeps no data of its own and sends nothing.</li>
-      <li>Never shows your prompts, replies or tool output.</li>
+      <li>The default board opens no port and sends nothing. <code>hq update</code> uses the network only when you run it.</li>
+      <li>Search text never goes to disk, a feed, a log, a crash message or a board server.</li>
+      <li>Tool input and output, thinking and system text never reach Search or its reader.</li>
+      <li>Cleanup moves nothing outside Claude Code's projects folder, and never its <code>file-history</code> or the project's own folder.</li>
       <li>Never types into a session.</li>
     </ul>
   </div>
@@ -131,7 +136,7 @@ hq -roots ~/code</code></pre>
     <h2>Not a multiplexer, not an agent</h2>
   </header>
   <div class="full">
-    <p>1mb-hq does not run or host agents and needs no tmux. Press <kbd>o</kbd> on a project and it opens a new Terminal window with Claude Code or Codex, where the agent runs on its own. Tools such as Herdr and Agent Deck run your agents' terminals; 1mb-hq reads what the agents and plans already write.</p>
+    <p>1mb-hq needs no tmux. Press <kbd>o</kbd> on a project and it opens a new Terminal window with Claude Code or Codex, where the agent runs on its own. Tools such as Herdr and Agent Deck run your agents' terminals; 1mb-hq reads what the agents and plans already write.</p>
     <ul class="link-row">
       <li><a href="compare/herdr/">1mb-hq and Herdr</a></li>
       <li><a href="compare/agent-deck/">1mb-hq and Agent Deck</a></li>
@@ -146,7 +151,7 @@ hq -roots ~/code</code></pre>
     <li><a href="https://github.com/onembyte/1mb-hq">Source</a></li>
     <li><a href="https://github.com/onembyte/1mb-hq/issues">Issues</a></li>
   </ul>
-  <p class="footer-note">This site sets no cookies, runs no scripts and loads nothing from elsewhere. GitHub Pages serves it.</p>
+  <p class="footer-note">This site sets no cookies and runs no scripts. Cloudflare serves it; the bot-detection script Cloudflare adds is blocked by the page's security policy and does not run. <a href="privacy/">Privacy</a></p>
 </footer>
 </div>
 </body>

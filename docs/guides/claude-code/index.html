@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <title>Watch Claude Code sessions from the terminal</title>
-<meta name="description" content="Watch Claude Code sessions by project in 1mb-hq, jump to a session&#39;s Terminal tab, save limit readings, and mark plan steps that need your answer.">
+<meta name="description" content="Watch Claude Code sessions in 1mb-hq, search and resume conversations, move old sessions to the Trash after confirmation, and see usage limits.">
 <link rel="canonical" href="https://1mb-hq.francomichetti.com/guides/claude-code/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="1mb-hq">
 <meta property="og:title" content="Watch Claude Code sessions from the terminal">
-<meta property="og:description" content="Watch Claude Code sessions by project in 1mb-hq, jump to a session&#39;s Terminal tab, save limit readings, and mark plan steps that need your answer.">
+<meta property="og:description" content="Watch Claude Code sessions in 1mb-hq, search and resume conversations, move old sessions to the Trash after confirmation, and see usage limits.">
 <meta property="og:url" content="https://1mb-hq.francomichetti.com/guides/claude-code/">
 <meta property="og:image" content="https://1mb-hq.francomichetti.com/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -44,6 +44,18 @@
     <h2>What you see</h2>
     <p>Live sessions are grouped by project, with the folder, state, model, host and the steps that wait on you. The Agents view lists the runs of the last seven days.</p>
     <p>A session's state is, in order of priority: waiting on you, working (with the tool in use), looping on a schedule, or idle.</p>
+  </section>
+  <section>
+    <h2>Search and resume a conversation</h2>
+    <p><kbd>s</kbd> searches the prompts and replies of this computer's Claude Code sessions, including older conversations. Results show a title, project, date and snippet. Use <kbd>up</kbd> or <kbd>down</kbd> to select a result, then <kbd>enter</kbd> to read its conversation.</p>
+    <p><kbd>o</kbd> from a result or the reader brings a running session forward where it runs, never opening it twice. Otherwise it opens a new Terminal window in the session's folder with <code>claude --resume</code>. A missing folder is named. Before a result is selected, <kbd>o</kbd> is a letter in the query. <kbd>esc</kbd> leaves the reader for the results.</p>
+    <p>The prompt and reply text stays in memory. It is never written to disk, a feed, a log or a crash message, or sent to a board server. Tool input and output, thinking and system text are never read into Search or its reader. Codex conversations are not searched.</p>
+  </section>
+  <section>
+    <h2>Move old sessions to the Trash</h2>
+    <p>In Projects, <kbd>/</kbd> finds a project by category and name. Open its details with <kbd>enter</kbd>, then press <kbd>d</kbd>. The list shows that project's Claude Code sessions that are not running and have not been used for 8 days, with their sizes, last use and the total.</p>
+    <p>Type <code>delete</code> and press <kbd>enter</kbd> to move each transcript and its folder to the Trash. Running and age are checked again then. <kbd>y</kbd> or <kbd>enter</kbd> alone cannot confirm.</p>
+    <p>It moves nothing outside Claude Code's projects folder, and never its <code>file-history</code> or the project's own folder. No flag or schedule can do it.</p>
   </section>
   <figure class="screen">
     <img src="../../screens/sessions.svg" width="1464" height="780" alt="The Sessions view: live sessions by project, and one session's details">
@@ -96,7 +108,7 @@
     <li><a href="https://github.com/onembyte/1mb-hq">Source</a></li>
     <li><a href="https://github.com/onembyte/1mb-hq/issues">Issues</a></li>
   </ul>
-  <p class="footer-note">This site sets no cookies, runs no scripts and loads nothing from elsewhere. GitHub Pages serves it.</p>
+  <p class="footer-note">This site sets no cookies and runs no scripts. Cloudflare serves it; the bot-detection script Cloudflare adds is blocked by the page's security policy and does not run. <a href="../../privacy/">Privacy</a></p>
 </footer>
 </div>
 </body>

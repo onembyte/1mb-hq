@@ -20,10 +20,12 @@
         <tr><th scope="row">Agents covered</th><td>Claude Code and Codex.</td><td>Claude Code, Codex, Gemini CLI, OpenCode and more.</td></tr>
         <tr><th scope="row">Session state</th><td>Claude Code: waiting on you, working, looping or idle. Codex: open threads, model and state; no recorded approvals.</td><td>Running, waiting for you, idle or error, read from hooks or the screen.</td></tr>
         <tr><th scope="row">Plans and approvals across projects</th><td>Shows plans' <code>(ask)</code> steps across projects and appends your answer to <code>DECISIONS.md</code>.</td><td>Not verified.</td></tr>
+        <tr><th scope="row">Search and resume</th><td><kbd>s</kbd> searches this computer's Claude Code prompts and replies in memory. <kbd>enter</kbd> reads a result; <kbd>o</kbd> brings a running session forward, never opening it twice, or runs <code>claude --resume</code> in a new Terminal window in its folder.</td><td>Not verified.</td></tr>
+        <tr><th scope="row">Old sessions</th><td><kbd>d</kbd> in a project's details lists its Claude Code sessions that are not running and unused for 8 days. Type <code>delete</code> and press <kbd>enter</kbd> to move their transcripts and folders to the Trash. <a href="{{.Root}}guides/claude-code/">Cleanup rules</a></td><td>Not verified.</td></tr>
         <tr><th scope="row">Git state per project</th><td>Uncommitted and unpushed work, from git.</td><td>Not verified. Git worktrees per session are documented.</td></tr>
         <tr><th scope="row">Usage limits</th><td>Claude Code and Codex limit windows with reset times.</td><td>Not verified.</td></tr>
         <tr><th scope="row">Remote machines</th><td>Default: this computer's files. An optional <code>-url</code> reads a board server you name.</td><td>Remote SSH hosts.</td></tr>
-        <tr><th scope="row">Network</th><td>No port and nothing sent by default. Server mode reads HTTP and sends answers to that server.</td><td>An optional local web UI on port 8420 with a token. A conductor agent can report through chat apps such as Telegram, Slack or Discord.</td></tr>
+        <tr><th scope="row">Network</th><td>The default board opens no port and sends nothing. <code>hq update</code> uses the network when you run it. Server mode reads HTTP and sends answers to that server.</td><td>An optional local web UI on port 8420 with a token. A conductor agent can report through chat apps such as Telegram, Slack or Discord.</td></tr>
         <tr><th scope="row">Platforms</th><td>macOS and Linux builds; run on macOS so far.</td><td>macOS, Linux and Windows through WSL.</td></tr>
         <tr><th scope="row">Language and licence</th><td>Go; MIT.</td><td>Go; MIT.</td></tr>
       </tbody></table>
@@ -33,7 +35,7 @@
     <h2>When the other tool is the better fit</h2>
     <p>Use Agent Deck when you want to run and coordinate agents in tmux. <kbd>enter</kbd> attaches to a session; <kbd>Ctrl+Q</kbd> brings you back. <code>agent-deck session send</code> types a message into a running session, and <code>session handoff</code> carries a Claude conversation into a fresh Codex session.</p>
     <p>It also manages git worktrees, MCP servers and skills per session, and offers <code>agent-deck web</code>. It updates itself by default.</p>
-    <p>Use 1mb-hq when you want the plans' waiting steps, git work and Claude Code and Codex limits in one local board, with no tmux needed and one confirmed answer appended to the project's files.</p>
+    <p>Use 1mb-hq to read plans' waiting steps, git work and both tools' limits across projects, answer a step, or search and resume this computer's Claude Code conversations. It needs no tmux.</p>
   </section>
   <section>
     <h2>Using both</h2>

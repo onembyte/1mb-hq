@@ -17,7 +17,7 @@ import (
 	"testing"
 )
 
-// The website: site/ is the source, docs/ what GitHub Pages serves. Rebuild docs/ with:
+// The website: site/ is the source, docs/ what Cloudflare serves. Rebuild docs/ with:
 // go test ./internal/site -update
 var update = flag.Bool("update", false, "rewrite the website in docs/ from site/")
 
@@ -91,7 +91,7 @@ func TestDocsHoldTheBuiltSite(t *testing.T) {
 	}
 }
 
-// GitHub Pages serves the files as they are, with no Jekyll in between.
+// The builder keeps .nojekyll for static copies made for GitHub Pages.
 func TestNoJekyll(t *testing.T) {
 	if _, ok := build(t)[".nojekyll"]; !ok {
 		t.Error("no .nojekyll")
@@ -239,7 +239,7 @@ func TestImagesHaveTextAndSize(t *testing.T) {
 	}
 }
 
-// No script runs on the site: the home page's structured data is the one script element, and it is data.
+// The built pages have no executable script: the home page's one script element is structured data.
 func TestNoScript(t *testing.T) {
 	for name, p := range pages(t) {
 		for _, e := range p.elems {

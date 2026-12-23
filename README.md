@@ -5,8 +5,8 @@ your yes, the Claude Code and Codex sessions running now, how far each project's
 committed or pushed, and how much of your usage limits you have used. You answer a waiting step from the board, and
 the agent finds your answer in the project's own files.
 
-It reads files that are already on your computer. There is no account, no server and no port, and it sends nothing
-anywhere.
+It reads files that are already on your computer. The default board needs no account or server, opens no port and
+sends nothing.
 
 ![The board in turn: the overview of steps waiting on you, live sessions, open tasks, the bar that confirms an approval, the usage limits and the projects](docs/screens/tour.svg)
 
@@ -49,13 +49,15 @@ are open. Without them it still runs and leaves those facts out.
   `DECISIONS.md` as the next numbered decision, where the agent looks before it crosses the step.
 - **Claude Code and Codex side by side.** Live sessions grouped by project, with state, model and tokens, and both
   tools' limit windows with their reset times.
-- **Local and read-only.** It reads your projects and the agents' own records, and writes only the answer you confirm.
-  Your prompts, the replies and the tools' input and output never reach the screen.
+- **Search old Claude Code conversations.** `s` finds prompts and replies from this computer's sessions. `enter`
+  reads a result and `o` resumes it. The text stays in memory only.
+- **You confirm changes.** Answers are appended to a project's `DECISIONS.md`. `d` in a project's details lists old
+  Claude Code sessions; only typing `delete` and pressing `enter` moves them to the Trash.
 - **Nothing else to run.** One binary: no tmux, no particular terminal, no background service.
 
-It is not a terminal multiplexer and not an agent: it never types into a session, and it starts one only when you
-ask, with `o` on a project, in a new Terminal window. `o` on a session, or `enter` on its question, brings that
-session's Terminal tab to the front on macOS, and you answer there.
+It is not a terminal multiplexer and not an agent: it never types into a session. On macOS, `o` on a project starts
+Claude Code or Codex in a new Terminal window. `o` on a live session, or `enter` on its question, brings that
+session's Terminal tab to the front, and you answer there.
 
 The repo has two parts:
 
@@ -88,11 +90,19 @@ updates on its own.
 
 - Each project's `PLAN.md`, `project.yaml` and `DECISIONS.md`, and its git state.
 - Claude Code's and Codex's own files, in `~/.claude` and `~/.codex` (or `CLAUDE_CONFIG_DIR` and `CODEX_HOME`). From a
-  session it keeps names, times, models, token counts, the tool in use, and Claude Code's own title and recap. Your
-  prompts, the replies and the tools' input and output never reach the screen.
-- It keeps no data of its own, sends nothing anywhere and opens no port. Only `hq update`, when you run it, goes to the
-  network, through Homebrew, Go or `git`.
-- It writes one thing: when you answer a waiting step, it adds your answer to that project's `DECISIONS.md`.
+  session it keeps names, times, models, token counts, the tool in use, and Claude Code's own title and recap.
+- Search reads this computer's Claude Code prompts and replies and holds them in memory. They reach the screen only
+  in Search and its reader, never a file on disk, a feed, a log or a crash message. They are never sent to a board
+  server. Tool input and output, thinking and system text are never read into Search or its reader.
+- Codex's instructions, prompts, replies, tool input and output and error text are skipped as its files are read.
+  Search covers Claude Code sessions only.
+- The default board opens no port and sends nothing. `hq update`, when you run it, uses the network through Homebrew,
+  Go or `git`.
+- When you confirm an answer to a waiting step, it appends the answer to that project's `DECISIONS.md`.
+- `d` in a project's details lists that project's Claude Code sessions that are not running and have not been used
+  for 8 days, with their sizes and the total. Type `delete` and press `enter` to move each transcript and its folder
+  to the Trash. Running and age are checked again then. It moves nothing outside Claude Code's projects folder, and
+  never its `file-history` or the project's own folder. No flag or schedule can do it.
 
 ## The views
 
@@ -112,13 +122,19 @@ it there yourself. The board never types into a session.
 **Agents.** The Claude Code and Codex runs of the last seven days, with details for each.
 
 **Projects.** Every project with its progress, next step, last commit and unsaved changes. Filter it with `f`, or
-search it with `/`. `o` starts Claude Code or Codex in the selected project's folder, in a new Terminal window.
+find a project with `/`. `o` starts Claude Code or Codex in the selected project's folder, in a new Terminal window.
+`d` in its details lists its old Claude Code sessions for a move to the Trash.
 
 ![The Projects view: progress, next step, last commit and unsaved changes for each project](docs/screens/projects.svg)
 
 **Usage.** The Claude Code and Codex limit windows with their reset times, tokens per day, and tokens per project.
 
 ![The Usage view: limit windows, tokens per day and per project](docs/screens/usage.svg)
+
+**Search.** Press `s` to find prompts and replies from this computer's Claude Code sessions. Results name the title,
+project and date, with a snippet. `enter` opens the conversation at the matching message. `o` from a result or the
+reader brings a running session forward, never opening it twice; otherwise it runs `claude --resume` in a new Terminal
+window in its folder. A missing folder is named. Tool input and output, thinking and system text never appear.
 
 At 140 columns or more, lists and details sit side by side. On a narrower terminal, details replace the list until
 you close them.
@@ -138,8 +154,8 @@ confirmation bar names the entry it will add:
 The board appends your answer to the project's `DECISIONS.md` as the next numbered decision, signed with your git
 `user.name`. The methodical skill tells the agent to look there before it crosses the step. An approval covers that
 step only. A disapproval means the step is not done. A written answer is your instruction for it. A later answer to
-the same step supersedes the earlier one. The board never rewrites the file, and writes nothing if the step no longer
-waits on you.
+the same step supersedes the earlier one. The board never rewrites the file, and appends no answer if the step no
+longer waits on you.
 
 ## Keys
 
@@ -150,7 +166,11 @@ waits on you.
 | `up` / `down`, or `k` / `j` | select a line, or scroll one |
 | `pgdown` / `pgup` | move a page |
 | `ctrl+d` / `ctrl+u` | move half a page |
-| `enter` | on Agents and Projects, open the selection's details (`enter` or `esc` closes them); on the Overview, open Waiting on you |
+| `enter` | on Agents and Projects, open the selection's details (`enter` or `esc` closes them); on the Overview, open Waiting on you; in Search, read the selected conversation |
+| `/` | in Projects, find by category and name |
+| `s` | search this computer's Claude Code prompts and replies |
+| `o` | open a project or live session; from a Search result or the reader, resume the session |
+| `d` | in a project's details, list its old Claude Code sessions for a move to the Trash |
 | `a` | open Waiting on you |
 | `r` | read again now |
 | `q` | quit |
@@ -168,11 +188,19 @@ opens the selected session where it runs, from the list or its questions, waitin
 of its own while the board stays in its own. A Codex thread is found through the process that holds its lock.
 
 **In Projects:** `f` and `F` step through the filters: All, Needs attention, Your call, Uncommitted, Unpushed and No
-manifest. `/` searches the category and name as you type; `enter` keeps the search and `esc` clears it. Filters and
-searches stay when you visit another view and come back. `o` opens a session on the selected project, from the list
-or its details: `c` starts Claude Code and `x` starts Codex in the project's folder, in a new Terminal window on
-macOS, and `esc` cancels. The board stays in its own terminal. A project read from a board server opens too when the
-server names its folder and that folder is on this computer; if not, the board says so.
+manifest. `/` finds projects by category and name as you type; the bar calls it `find`. `enter` keeps the text and
+`esc` clears it. Filters and text stay when you visit another view and come back. `o` opens a session on the selected
+project, from the list or its details: `c` starts Claude Code and `x` starts Codex in the project's folder, in a new
+Terminal window on macOS, and `esc` cancels. The board stays in its own terminal. A project read from a board server
+opens too when the server names its folder and that folder is on this computer; if not, the board says so.
+
+`d` in a project's details lists its Claude Code sessions that are not running and unused for 8 days. Only typing
+`delete` and pressing `enter` moves their transcripts and folders to the Trash. It never moves the project's own
+folder or `file-history`, and no flag or schedule can do it.
+
+**In Search and the reader:** type a query, then use `up` or `down` to select a result. `enter` reads its prompts and
+replies; `o` resumes it. Before you select a result, `o` is a letter in the query. In the reader, the scroll keys move
+through the conversation, `o` resumes it and `esc` returns to the results. `esc` from Search returns to the board.
 
 ## Claude Code's limits
 

@@ -29,7 +29,7 @@
     <p>The next numbered decision is appended to <code>DECISIONS.md</code>, signed with your git <code>user.name</code>. Here is the entry the board writes for the example:</p>
     <pre><code>{{.Entry}}</code></pre>
     <p>An approval covers that step only. A disapproval means the step is not done. A written answer is the person's instruction for it. A later answer to the same step supersedes the earlier one.</p>
-    <p>The board never rewrites the file and writes nothing if the step no longer waits on you.</p>
+    <p>The board never rewrites the file and appends no answer if the step no longer waits on you.</p>
   </section>
   <section>
     <h2>Install the skill</h2>
@@ -43,7 +43,7 @@
   {{template "guide-links" .}}
   <h2>Files it reads</h2>
   <ul><li><code>PLAN.md</code></li><li><code>project.yaml</code></li><li><code>DECISIONS.md</code></li></ul>
-  <p>The only write is an answer appended to <code>DECISIONS.md</code>.</p>
+  <p>An answer you confirm is appended to <code>DECISIONS.md</code>. Separately, <kbd>d</kbd> in a project's details moves old Claude Code sessions to the Trash only after you type <code>delete</code> and press <kbd>enter</kbd>. <a href="{{.Root}}guides/claude-code/">How session cleanup works</a></p>
 </aside>
 </div>
 {{end}}

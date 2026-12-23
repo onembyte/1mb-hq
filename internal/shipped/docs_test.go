@@ -151,3 +151,15 @@ func TestTheDocsNeverSayItStartsNoAgent(t *testing.T) {
 		}
 	}
 }
+
+// Since D-020, the board can also move old Claude Code sessions to the Trash after confirmation.
+func TestTheDocsNeverSayAnAnswerIsItsOnlyWrite(t *testing.T) {
+	tags := regexp.MustCompile(`<[^>]*>`)
+	wrong := regexp.MustCompile(`(?i)\b(?:only write|writes? only|writes? one thing|read-only but for one file|one thing, when you answer)\b`)
+	for name, text := range docs(t) {
+		text = strings.Join(strings.Fields(tags.ReplaceAllString(text, " ")), " ")
+		for _, claim := range wrong.FindAllString(text, -1) {
+			t.Errorf("%s says %q", name, claim)
+		}
+	}
+}

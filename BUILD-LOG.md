@@ -409,3 +409,15 @@ pictures drawn by a test; the licences; `hq -version`; and the release command.
   reads the board. `TestFetchCardsOptional` no longer depends on the order. `go test -race ./internal/source/`.
 - Evidence: on the maintainer's computer the server took 1 to 9 s for the board and 1.5 to 2 s for the cards, each a
   whole rebuild, so the board opened after both in turn. The server's own fix, one shared build, is outside this repo.
+
+## 2026-12-23, step 27: the published words match Search and `d`
+
+- Ran: Codex gpt-6.1-sol rewrote the copy from a brief (153,767 tokens), test first:
+  `TestTheDocsNeverSayAnAnswerIsItsOnlyWrite` failed on the old pages. README, the home, privacy, guide and compare
+  pages and the launch kit now say what Search shows and keeps (prompts and replies, in memory only), what `o`
+  resumes, what `d` moves and what it never touches, and `hq update`; the privacy page and the footer name Cloudflare
+  as the host, with the bot-detection script it adds blocked by the page's security policy. Three review changes: the
+  compare tables name the release again, the footer says whose script it is, and the cleanup limit reads one way
+  only ("moves nothing outside Claude Code's projects folder, and never its `file-history` or the project's own
+  folder"). The site rebuilt; `go vet ./...`, `go test ./...` and the personal-data check pass.
+- Evidence: the launch kit's descriptions are 50, 150, 50 and 50 words.
